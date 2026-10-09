@@ -27,6 +27,7 @@ win:
     - target: nsis
       arch: [x64]
   executableName: Oktober
+  icon: assets/icon.ico
   signAndEditExecutable: true
 nsis:
   oneClick: false
@@ -36,6 +37,8 @@ nsis:
   createDesktopShortcut: always
   createStartMenuShortcut: true
   shortcutName: Oktober
+  installerIcon: assets/icon.ico
+  uninstallerIcon: assets/icon.ico
   uninstallDisplayName: Oktober
   artifactName: "Oktober Setup ${version}.${ext}"
   deleteAppDataOnUninstall: false
