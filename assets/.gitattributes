@@ -1,0 +1,7 @@
+# Keep upstream bytes stable on Windows so the frozen SHA-256 ledger survives checkout.
+fonts/*.woff2 -text
+fonts/LICENSE-Inter.txt -text
+icons/*.svg -text
+icons/LICENSE -text
+fonts/source.json text eol=lf
+icons/source.json text eol=lf

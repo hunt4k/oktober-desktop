@@ -116,9 +116,25 @@ const BANNER = {
   codex: '\x1b[1m>_ Codex\x1b[0m  ·  gpt-6.1-sol · ultra\r\n\r\n› Oktober kickoff: you are the Manager half.\r\n\r\n',
 };
 
-/** Options: { previewAfterMs = 4000, now = () => new Date() } */
-export function createMockApi({ previewAfterMs = 4000, now = () => new Date() } = {}) {
+/** Mock-only deterministic fixtures; none of these options change the IPC API. */
+export function createMockApi({ previewAfterMs = 4000, now = () => new Date(), scenario = 'default' } = {}) {
   let state = sampleState();
+  const scenarios = ['default', 'preview', 'empty', 'missing-tools', 'read-error', 'stopped', 'partial-send', 'unsupported-protocol'];
+  if (!scenarios.includes(scenario)) throw new Error('Unbekannter Mock-Zustand.');
+  if (scenario === 'preview') applyPreview(state);
+  if (scenario === 'empty') {
+    Object.assign(state, { goals: [], currentGoal: null, tasks: [], approvals: [], decisions: [],
+      activity: { claude: [], codex: [] }, progress: { done: 0, total: 0 } });
+  }
+  if (scenario === 'read-error') state.error = 'Eine Projektdatei wird gerade geschrieben. Der letzte gültige Stand bleibt sichtbar.';
+  if (scenario === 'unsupported-protocol') state.protocol.compatible = false;
+  if (['stopped', 'partial-send', 'missing-tools'].includes(scenario)) {
+    Object.assign(state.sessions.find(s => s.agent === 'codex'), {
+      state: scenario === 'missing-tools' ? 'missing' : 'stopped', busy: false, pid: null,
+      error: scenario === 'missing-tools' ? 'codex fehlt – bitte einrichten.bat ausführen.' : null,
+    });
+  }
+  const createdProjects = [];
   let settings = {
     hubPath: 'C:\\Users\\HFL\\Desktop\\oktober',
     projectsPath: 'C:\\Users\\HFL\\Desktop\\Oktober-Projekte',
@@ -152,7 +168,7 @@ export function createMockApi({ previewAfterMs = 4000, now = () => new Date() } 
     return state.sessions.find((s) => s.agent === agent);
   };
 
-  if (previewAfterMs > 0) {
+  if (previewAfterMs > 0 && scenario === 'default') {
     setTimeout(() => {
       applyPreview(state);
       pushState();
@@ -173,30 +189,50 @@ export function createMockApi({ previewAfterMs = 4000, now = () => new Date() } 
     },
     tools: {
       check: async () => ({
-        ok: true,
-        tools: ['node', 'git', 'claude', 'codex', 'wt', 'ffmpeg'].map((name) => ({ name, found: true, path: `C:\\mock\\${name}.exe`, required: ['node', 'git', 'claude', 'codex'].includes(name) })),
+        ok: scenario !== 'missing-tools',
+        tools: ['node', 'git', 'claude', 'codex', 'wt', 'ffmpeg'].map((name) => ({ name, found: !(name === 'codex' && scenario === 'missing-tools'), path: name === 'codex' && scenario === 'missing-tools' ? null : `C:\\mock\\${name}.exe`, required: ['node', 'git', 'claude', 'codex'].includes(name) })),
         einrichtenPath: 'C:\\Users\\HFL\\Desktop\\oktober\\einrichten.bat',
       }),
     },
     settings: {
       get: async () => clone(settings),
       set: async (patch) => {
-        settings = { ...settings, ...clone(patch) };
+        const next = { ...settings, ...clone(patch) };
+        for (const [agent, options] of Object.entries(next.agents)) {
+          const models = agent === 'claude' ? ['opus', 'sonnet', 'haiku'] : ['gpt-6.1-sol', 'gpt-6-astra', 'gpt-6-luna'];
+          if (!models.includes(options.model)) throw new Error('Dieses Modell wird nicht unterstützt.');
+          const efforts = ['low', 'medium', 'high', 'xhigh', 'max'];
+          if (agent === 'codex' && options.model !== 'gpt-6-luna') efforts.push('ultra');
+          if (!efforts.includes(options.effort)) throw new Error('Dieser Aufwand wird für das gewählte Modell nicht unterstützt.');
+        }
+        settings = next;
         return clone(settings);
       },
     },
     projects: {
       list: async () => [
+        ...clone(createdProjects),
         { path: state.project.path, name: 'Oktober Desktop', slug: 'oktober-desktop', isHub: false, lastOpened: at('10:20'), goalTitle: 'Oktober als Desktop-App' },
         { path: 'C:\\Users\\HFL\\Desktop\\Oktober-Projekte\\probelauf', name: 'Probelauf', slug: 'probelauf', isHub: false, lastOpened: `2026-10-07T11:40:00+02:00`, goalTitle: null },
         { path: 'C:\\Users\\HFL\\Desktop\\oktober', name: 'Oktober', slug: 'oktober', isHub: true, lastOpened: null, goalTitle: null },
       ],
-      open: async () => clone(state),
+      open: async (path) => {
+        const selected = (await api.projects.list()).find(project => project.path === path);
+        if (!selected) throw new Error('Dieses Projekt wurde nicht gefunden.');
+        Object.assign(state.project, { path: selected.path, name: selected.name, slug: selected.slug });
+        settings.recent = [path, ...settings.recent.filter(item => item !== path)].slice(0, 8);
+        pushState();
+        return clone(state);
+      },
       current: async () => clone(state),
       create: async ({ name }) => {
         if (!name || !String(name).trim()) throw new Error('Bitte gib dem Projekt einen Namen.');
         const slug = String(name).trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-        return { path: `C:\\Users\\HFL\\Desktop\\Oktober-Projekte\\${slug}`, name: String(name).trim(), slug, isHub: false, lastOpened: null, goalTitle: null };
+        if (!slug) throw new Error('Bitte verwende für den Projektnamen auch Buchstaben oder Zahlen.');
+        const project = { path: `${settings.projectsPath}\\${slug}`, name: String(name).trim(), slug, isHub: false, lastOpened: null, goalTitle: null };
+        if ((await api.projects.list()).some(item => item.path === project.path)) throw new Error('Dieser Projektordner existiert bereits.');
+        createdProjects.unshift(project);
+        return clone(project);
       },
       onState: on('state'),
     },
@@ -204,14 +240,17 @@ export function createMockApi({ previewAfterMs = 4000, now = () => new Date() } 
       list: async () => clone(state.sessions),
       start: async (agent) => {
         const s = needAgent(agent);
-        Object.assign(s, { state: 'running', startedAt: now().toISOString(), exitCode: null });
+        if (s.state === 'missing') throw new Error(s.error);
+        Object.assign(s, { state: 'running', pid: agent === 'claude' ? 4242 : 4243, startedAt: now().toISOString(), exitCode: null, error: null });
         emit('status', clone(s));
+        pushState();
         return clone(s);
       },
       stop: async (agent) => {
         const s = needAgent(agent);
         Object.assign(s, { state: 'stopped', busy: false, pid: null });
         emit('status', clone(s));
+        pushState();
         return clone(s);
       },
       restart: async (agent) => {
@@ -219,7 +258,7 @@ export function createMockApi({ previewAfterMs = 4000, now = () => new Date() } 
         return api.sessions.start(agent);
       },
       write: async (agent, data) => {
-        needAgent(agent);
+        if (needAgent(agent).state !== 'running') throw new Error('Dieser Agent läuft nicht.');
         output(agent, String(data).replace(/\r/g, '\r\n'));
         return true;
       },

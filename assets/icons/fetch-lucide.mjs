@@ -7,7 +7,7 @@ const base = `https://raw.githubusercontent.com/lucide-icons/lucide/${revision}/
 const directory = new URL('./', import.meta.url);
 const names = ['layout-dashboard', 'list-checks', 'messages-square', 'folder',
   'settings', 'search', 'arrow-up', 'plus', 'terminal', 'star', 'chevron-down',
-  'x', 'minus', 'square', 'check', 'ellipsis', 'folder-open'];
+  'x', 'minus', 'square', 'check', 'ellipsis', 'folder-open', 'asterisk', 'sparkle', 'arrow-right'];
 
 function validateSvg(text, filename) {
   const root = text.match(/<svg\b([^>]*)>/);
@@ -54,10 +54,10 @@ for (const name of [null, ...names]) {
 const manifest = Buffer.from(`${JSON.stringify({ repository, revision, license: 'ISC',
   licenseNotes: 'Includes MIT notices for Feather-derived icons; complete upstream LICENSE preserved.',
   changes: [], files: downloads.map(item => item.entry) }, null, 2)}\n`);
-downloads.push({ data: manifest, entry: { filename: 'source.json' } });
 for (const { data, entry } of downloads) await checkExisting(entry.filename, data);
 for (const { data, entry } of downloads) {
   try { await writeFile(new URL(entry.filename, directory), data, { flag: 'wx' }); }
   catch (error) { if (error.code !== 'EEXIST') throw error; await checkExisting(entry.filename, data); }
   console.log(`${entry.filename}: ${data.length} bytes`);
 }
+await writeFile(new URL('source.json', directory), manifest);

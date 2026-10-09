@@ -129,6 +129,27 @@
       "bytes": 401,
       "sha256": "ee57452b40e71df310214091dd9da1941a397c83197b8ff8d7ae66dd4242578b",
       "sourceName": "folder-open"
+    },
+    {
+      "filename": "asterisk.svg",
+      "url": "https://raw.githubusercontent.com/lucide-icons/lucide/3bcf71f7cf4b6c7eeb1ec086425cc2028b990432/icons/asterisk.svg",
+      "bytes": 306,
+      "sha256": "10d8ef9416577f24d2fa0e3c65156671f0da18825344734456a664b20d649250",
+      "sourceName": "asterisk"
+    },
+    {
+      "filename": "sparkle.svg",
+      "url": "https://raw.githubusercontent.com/lucide-icons/lucide/3bcf71f7cf4b6c7eeb1ec086425cc2028b990432/icons/sparkle.svg",
+      "bytes": 486,
+      "sha256": "b5906ce99aaa1f3894dc4d30201a267508b57646f7010d5d6ecdb019764fe0b7",
+      "sourceName": "sparkle"
+    },
+    {
+      "filename": "arrow-right.svg",
+      "url": "https://raw.githubusercontent.com/lucide-icons/lucide/3bcf71f7cf4b6c7eeb1ec086425cc2028b990432/icons/arrow-right.svg",
+      "bytes": 261,
+      "sha256": "288397fdb73bb4f783cf9eabb726ff47357df1d4e3f1201dd748090579f108b9",
+      "sourceName": "arrow-right"
     }
   ]
 }
