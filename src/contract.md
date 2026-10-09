@@ -16,6 +16,20 @@ Changes go through a `TASK` from Claude. Version: **1**.
   escaping renderer in `ui/` (no raw HTML pass-through).
 - Agent ids: `'claude' | 'codex'`. Recipient ids: `'claude' | 'codex' | 'both'`.
 
+## Process and data rules (main side, binding)
+- Opening a project **reads its files as data**. The app never imports or runs
+  JavaScript from a project or the hub; protocol code comes from the vendored
+  copy in `src/vendor/oktober-lib/` (see `VERSION.json` there), D-009.
+- Every operation takes the project root explicitly; the main process never
+  changes its working directory.
+- Process tree: stopping, restarting, switching projects and quitting end the
+  agent **and all its child processes** (`taskkill /T`); a start never runs
+  while an old process for the same agent is alive.
+- Polling tolerates half-written or locked files: keep the last complete state,
+  retry, and set `ProjectState.error` only when the problem persists (> 10 s).
+- Names, ideas and paths are passed as arguments, never interpolated into a
+  shell command.
+
 ## Picking the API
 ```js
 // ui/app.mjs
@@ -44,8 +58,8 @@ const api = useMock ? (await import('./mock-api.mjs')).createMockApi() : window.
 | `sessions.buffer(agent)` | `string` | last ~200 KB of output incl. escape codes, to restore xterm |
 | `sessions.onData(cb)` | unsubscribe | `cb(agent, chunk)` |
 | `sessions.onStatus(cb)` | unsubscribe | `cb(AgentSession)` |
-| `composer.send({ to, text })` | `{ delivered: AgentId[] }` | types `text` + Enter into the PTY(s); adds an `owner` activity item |
-| `approvals.answer(id, text)` | `Approval` | appends `Antwort: <text>` to the `to-human/` file |
+| `composer.send({ to, text })` | `{ results: { agent: AgentId; ok: boolean; error: string \| null }[] }` | per recipient: writes `text` + Enter into that PTY. `ok` means **written to the terminal**, not read by the agent. Never throws for one failed recipient of `both`; rejects only for invalid input. Adds one `owner` activity item per recipient with its `delivery`. The UI keeps the text in the composer if any recipient failed |
+| `approvals.answer(id, text)` | `Approval` | appends `Antwort: <text>` to that file in the **open project's** `to-human/`. Rejects with a German message if the id is unknown, already answered, or the file was archived meanwhile. Afterwards `answer` is set and the card shows "beantwortet – wartet auf Agent" until the agent archives the file |
 | `files.read(name)` | `{ name, path, text }` | `name` ∈ `brief`, `masterPrompt`, `goals`, `decisions`, `board`, `idea` |
 | `files.reveal(name?)` | `true` | opens Explorer at the file or, without `name`, the project folder |
 | `shell.openExternal(url)` | `true` | `https:` only |
@@ -67,8 +81,10 @@ interface Settings {
   autoStartAgents: boolean;         // default true (D-006)
   agents: {
     claude: { model: string; effort: 'low'|'medium'|'high'|'xhigh'|'max'; subagentModel: string };
-    codex:  { model: string; effort: string };
-  };                                // defaults: opus/max/sonnet · gpt-6.1-sol/ultra
+    codex:  { model: string; effort: string; subagentModel: string };   // subagentModel '' = Codex decides per spawn
+  };                                // defaults: opus/max/sonnet · gpt-6.1-sol/ultra/''
+                                    // known Codex models: gpt-6.1-sol, gpt-6-astra (max|ultra), gpt-6-luna (max, no ultra);
+                                    // set() rejects a known model with an unsupported effort, never substitutes silently
   recent: string[];                 // project paths, newest first (max 8)
 }
 
@@ -81,6 +97,8 @@ interface ProjectSummary {
 interface ProjectState {
   contract: 1;
   updatedAt: string;
+  error: string | null;             // persistent read problem (German); the rest is the last complete state
+  protocol: { supported: string; compatible: boolean };   // vendored lib version vs. project; incompatible → read-only view + hint
   project: { path: string; name: string; slug: string; autonomy: string; hubPath: string | null };
   goals: Goal[];
   currentGoal: Goal | null;         // first goal (by priority, then id) with open tasks; else the last goal
@@ -115,7 +133,10 @@ interface Decision { id: string; date: string; text: string; reason: string }
 interface AgentSession {
   agent: AgentId;
   state: 'missing'|'stopped'|'starting'|'running'|'exited';
-  busy: boolean;                    // output within the last 4 s
+                                    // missing: CLI not found · starting: spawned, no output yet
+                                    // running: process alive and has printed · exited: ended (exitCode ≠ 0 → failed)
+  busy: boolean;                    // output within the last 4 s; running && !busy may mean "waits for input"
+                                    // (login, permission prompt) — the Terminal tab is the source of truth
   pid: number | null; startedAt: string | null; exitCode: number | null;
   model: string; effort: string;
   error: string | null;             // German, e.g. "codex wurde nicht gefunden – einrichten.bat ausführen"
@@ -136,6 +157,8 @@ interface ActivityItem {
   type?: string;                    // message type for said/incoming/handoff/review
   task?: string;                    // T-xxx
   items?: { id: string; title: string; done: boolean; current: boolean }[];   // kind 'plan' only
+  delivery?: 'written' | 'failed';  // kind 'owner' only
+  error?: string;                   // kind 'owner' with delivery 'failed'
 }
 ```
 
@@ -146,7 +169,7 @@ interface ActivityItem {
 | "Fortschritt 8 / 12 Aufgaben" | `progress` |
 | "Designvorschau / 1 Freigabe" card | `approvals.length`; click → approval dialog |
 | "2 Agenten aktiv" | `sessions.filter(s => s.state === 'running').length` |
-| Agent status chip "Plant" / "Gestaltet" | `busy` → "Arbeitet", running & !busy → "Bereit", `exited` → "Beendet", `missing` → "Fehlt" |
+| Agent status chip "Plant" / "Gestaltet" | `starting` → "Startet", running & `busy` → "Arbeitet", running & !busy → "Bereit", `exited` → "Beendet" (≠ 0: "Fehler"), `stopped` → "Gestoppt", `missing` → "Fehlt" |
 | Sidebar counters | Aufgaben: open tasks; Gespräche: `unread.human` |
 | "Lokal verbunden" | always local; white dot, grey when no project is open |
 | Composer "An beide" | `composer.send({ to: 'both' })` |

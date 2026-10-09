@@ -1,0 +1,12 @@
+{
+  "source": "hub .oktober/bin/lib",
+  "commit": "cbcba10",
+  "vendoredAt": "2026-10-09",
+  "files": {
+    "bus.mjs": "12404b202ca11c4097e6f6ae7ced0108b762e43675c526ab7618fe31c2e3d87f",
+    "config.mjs": "917453d56c77d5770c73c7dbbc53bff53bec3565cb93229fcbd0b4a4d932e3fd",
+    "frontmatter.mjs": "b8de71d25106e58174b90014f14cbcac8f6bc40a2f06098e89576d1f1b2067ae",
+    "doctor.mjs": "6b5c081e73ae52da43f904fa10f07ce2ec644ad8647e902649398ff42c4ac4ae",
+    "scaffold.mjs": "599a5b6ac13bb534d5bf704dd221731abdaacfcc08f0d36350c93e6817ff6496"
+  }
+}

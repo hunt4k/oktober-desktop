@@ -52,7 +52,7 @@ HTML/CSS/ES modules, sandboxed, and talks to the main process only through
 | `src/main/ipc.mjs` | IPC handlers; validates every renderer call | Electron IPC | Claude |
 | `src/main/preload.cjs` | `window.oktober` API via `contextBridge` | CommonJS (preload) | Claude |
 | `src/contract.md` | ProjectState, AgentSession, ActivityItem, channels | Markdown | Claude |
-| `src/core/oktober-lib.mjs` | Loads the project's own `.oktober/bin/lib/*.mjs` (and the hub's `scaffold.mjs`) by file URL | ESM dynamic import | Claude |
+| `src/vendor/oktober-lib/` | Reviewed copy of the hub protocol library + `VERSION.json`; refreshed by `scripts/vendor-oktober-lib.mjs` | ESM | Claude |
 | `src/core/state.mjs` | Snapshot of goals, tasks, messages, decisions, approvals, progress | Node fs | Claude |
 | `src/core/watch.mjs` | 2 s polling, diff, events to the renderer | timers | Claude |
 | `src/core/sessions.mjs` | PTY per agent: spawn, write, resize, buffer, exit, restart, status | node-pty | Claude |
@@ -105,10 +105,12 @@ flowchart LR
 oktober-exe-programm/
 ├── package.json               scripts: start, test, test:e2e, dist
 ├── build/electron-builder.yml NSIS installer config (Claude)
+├── scripts/vendor-oktober-lib.mjs  refresh the vendored protocol library (Claude)
 ├── src/                       main process (Claude)
 │   ├── contract.md            the renderer contract
 │   ├── main/{main.mjs, ipc.mjs, preload.cjs}
-│   └── core/{oktober-lib, state, watch, sessions, agents, activity, approvals, projects, settings}.mjs
+│   ├── core/{serve, state, watch, sessions, agents, activity, approvals, projects, settings}.mjs
+│   └── vendor/oktober-lib/    hub protocol library copy + VERSION.json
 ├── ui/                        renderer (Codex)
 │   ├── index.html · app.mjs · mock-api.mjs
 │   ├── views/                 overview, tasks, conversations, files, settings, projects
@@ -121,8 +123,8 @@ oktober-exe-programm/
 ```
 
 ### Lanes in this project
-As `OKTOBER.md` §3, plus: `package.json`, `package-lock.json`, `build/` and
-`.gitignore` belong to **Claude**; Codex proposes dependency changes.
+As `OKTOBER.md` §3, plus: `package.json`, `package-lock.json`, `build/`,
+`scripts/` and `.gitignore` belong to **Claude**; Codex proposes dependency changes.
 `ui/mock-api.mjs` is written by Claude in step 1 and then belongs to Codex.
 
 ### Decisions
@@ -130,7 +132,7 @@ As `OKTOBER.md` §3, plus: `package.json`, `package-lock.json`, `build/` and
 |---|---|---|
 | Electron | Tauri; WinUI/.NET; webview wrapper around Windows Terminal | Tauri needs a Rust toolchain and a Rust PTY; .NET has no mature embedded terminal; Electron bundles Node, so the hub's zero-dep `.mjs` protocol library runs unchanged, and node-pty + xterm.js is the VS Code terminal stack |
 | node-pty 1.1.x | `@homebridge/node-pty-prebuilt-multiarch`; child_process pipes | 1.1.0 ships win32-x64 N-API prebuilds (checked in the npm tarball), so no Visual Studio; pipes break the agents' TUIs (no TTY) |
-| Reuse the project's `.oktober/bin/lib` by dynamic import | Copy the protocol code into `src/` | Two copies drift; the project's copy is exactly what its agents use and `oktober sync` keeps it current |
+| Vendored, versioned copy of the hub protocol library; projects read as data only (D-009, Codex objection) | Dynamic import of each project's `.oktober/bin/lib`; own re-implementation | Importing runs project code with main-process rights; a re-implementation drifts. Drift of the copy is visible via `VERSION.json` and `ProjectState.protocol` |
 | Owner input typed into the PTY | New `OWNER` message type that wakes `wait` | Typing is what the owner does in `start.bat` today, needs no protocol change; the wake-up type is a hub change, proposed separately |
 | Polling 2 s | `fs.watch` / chokidar | Same reason as the hub: unreliable on OneDrive-synced Desktop folders |
 | Plain HTML/CSS/ES modules renderer | React/Vue + bundler | ~8 views and no complex client state; no build step keeps Codex's lane simple and the CSP tight |
@@ -147,7 +149,7 @@ As `OKTOBER.md` §3, plus: `package.json`, `package-lock.json`, `build/` and
 |---|---|---|
 | 1 | Windows 10/11 x64 only | medium |
 | 2 | Hub at `C:\Users\HFL\Desktop\oktober` (settable); needed only for new projects | low |
-| 3 | Owner input reaches an agent that is inside `oktober wait` only after the wait returns (≤ 9 min); the panel shows "wartet" | medium |
+| 3 | Owner input typed while an agent runs a shell tool (e.g. `oktober wait`) is queued by the CLI; measured live in T-009 | medium |
 | 4 | Claude: `--model opus --effort max`, subagents `sonnet` via `CLAUDE_CODE_SUBAGENT_MODEL`; Codex: `-m gpt-6.1-sol -c model_reasoning_effort="ultra"`; Luna/Astra IDs confirmed by Codex | low |
 | 5 | Unsigned build; SmartScreen warns once | low |
 | 6 | Closing the window ends both sessions after confirmation | low |
@@ -210,7 +212,7 @@ See `MASTER-PROMPT.md` → Definition of done.
 |---|---|
 | 0 Idea | done |
 | 1 Skills / MCP | done |
-| 2 Master Prompt | done, in review by Codex |
+| 2 Master Prompt | done, Codex review merged (D-010) |
 | 3 Architecture | done |
 | 4 Details | done |
 | 5 Handover | done — written into this folder |

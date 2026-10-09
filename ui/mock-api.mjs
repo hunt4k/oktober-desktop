@@ -41,6 +41,8 @@ function sampleState() {
   return {
     contract: 1,
     updatedAt: at('10:28'),
+    error: null,
+    protocol: { supported: 'hub cbcba10', compatible: true },
     project: { path: 'C:\\Users\\HFL\\Desktop\\Oktober-Projekte\\oktober-desktop', name: 'Oktober Desktop', slug: 'oktober-desktop', autonomy: 'until-goal', hubPath: 'C:\\Users\\HFL\\Desktop\\oktober' },
     goals: [goal],
     currentGoal: goal,
@@ -123,7 +125,7 @@ export function createMockApi({ previewAfterMs = 4000, now = () => new Date() } 
     autoStartAgents: true,
     agents: {
       claude: { model: 'opus', effort: 'max', subagentModel: 'sonnet' },
-      codex: { model: 'gpt-6.1-sol', effort: 'ultra' },
+      codex: { model: 'gpt-6.1-sol', effort: 'ultra', subagentModel: '' },
     },
     recent: [state.project.path, 'C:\\Users\\HFL\\Desktop\\Oktober-Projekte\\probelauf'],
   };
@@ -238,18 +240,23 @@ export function createMockApi({ previewAfterMs = 4000, now = () => new Date() } 
         if (!body) throw new Error('Die Nachricht ist leer.');
         const targets = to === 'both' ? AGENTS : [to];
         targets.forEach(needAgent);
-        for (const agent of targets) {
-          state.activity[agent].push({ id: `m${++seq}`, at: now().toISOString(), agent, kind: 'owner', title: body, text: '' });
-          output(agent, `> ${body}\r\n`);
-        }
+        const results = targets.map((agent) => {
+          const running = state.sessions.find((s) => s.agent === agent).state === 'running';
+          const error = running ? null : 'Agent läuft nicht – Nachricht nicht gesendet.';
+          const item = { id: `m${++seq}`, at: now().toISOString(), agent, kind: 'owner', title: body, text: '', delivery: running ? 'written' : 'failed' };
+          state.activity[agent].push(error ? { ...item, error } : item);
+          if (running) output(agent, `> ${body}\r\n`);
+          return { agent, ok: running, error };
+        });
         pushState();
-        return { delivered: targets };
+        return { results };
       },
     },
     approvals: {
       answer: async (id, text) => {
         const a = state.approvals.find((x) => x.id === id);
         if (!a) throw new Error('Diese Freigabe gibt es nicht mehr.');
+        if (a.answer) throw new Error('Diese Freigabe ist schon beantwortet.');
         if (!String(text ?? '').trim()) throw new Error('Die Antwort ist leer.');
         a.answer = String(text).trim();
         pushState();

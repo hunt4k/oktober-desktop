@@ -59,9 +59,11 @@ Out of scope:
   (§6) are reused as a calm default. Font: Inter, OFL-1.1, bundled locally.
 - Hub references (read-only): `C:\Users\HFL\Desktop\oktober\assets\oktober-references\`
   (icon cluster, red sparkle micro-interactions, dashboard "Elera").
-- Protocol library to **reuse, never re-implement**: every project has
-  `.oktober/bin/lib/{bus,config,frontmatter,board,doctor}.mjs`; the hub has
-  `scaffold.mjs` (`newProject`, `listProjects`). Hub path: `oktober.config.json → hub`.
+- Protocol library to **reuse, never re-implement**: a reviewed copy of the
+  hub's `.oktober/bin/lib/{bus,config,frontmatter,doctor,scaffold}.mjs` is
+  vendored in `src/vendor/oktober-lib/` (provenance in `VERSION.json`, refresh
+  with `node scripts/vendor-oktober-lib.mjs`). Opened projects and the hub are
+  read as **data only**; their JavaScript is never imported (D-009).
 - Test project: `C:\Users\HFL\Desktop\Oktober-Projekte\probelauf`.
 
 ## Stack and constraints
@@ -92,6 +94,37 @@ Main process (`src/`, Claude) owns all file and process access. The renderer
 the `ProjectState` it receives. Shape and channel list live in
 `src/contract.md`; changing it needs a `TASK` from Claude.
 
+## Hardening requirements
+Adopted from Codex's review (`prompts/codex-kickoff-implementation.md`, D-010);
+binding for both halves:
+- Delivery is tracked per recipient: "written to the terminal" is all the app
+  can prove. "Beide" may succeed for one agent and fail for the other; the UI
+  keeps the text and shows each result. Owner text is never disguised as a
+  Claude/Codex bus message.
+- Session states keep spawn and readiness apart (`starting` until first
+  output). Login and permission prompts stay visible in the Terminal tab and
+  are not treated as app failures.
+- Stop, restart, project switch and quit end the whole process tree; a start
+  never duplicates a live process.
+- Polling keeps the last complete state when a file is half-written or locked
+  and reports a persistent problem in `ProjectState.error`.
+- Approval answers are validated against the open project, refused when
+  already answered or archived, and shown as "beantwortet – wartet auf Agent".
+- Names, ideas and paths are arguments, never shell-interpolated; tests cover
+  spaces, umlauts and shell-sensitive characters, and two project roots.
+- The mock (`ui/mock-api.mjs`) matches the real API in events, errors and
+  unsubscribe; the renderer has states for empty project, missing tools,
+  read error, stopped agent and partially sent "Beide".
+- Visual acceptance at 1920×1080 against frames 1 s / 8 s / 16 s, plus 1280×800
+  without a clipped composer. Keyboard navigation, visible focus, popover
+  closes on Escape and outside click, reduced motion. The film's camera zoom
+  and mouse pointer are not app motion.
+- Models: exact IDs, supported effort per model (Sol/Astra: max, ultra; Luna:
+  max). Unsupported combinations are refused with an explanation, never
+  silently replaced.
+- Packaging is verified in the **installed** app: node-pty outside the ASAR
+  (`asarUnpack`), xterm, fonts and icons load, Unicode and resize work.
+
 ## Build steps
 Each step ends runnable and checkable.
 
@@ -106,8 +139,8 @@ Each step ends runnable and checkable.
    sidebar, header, stat cards, two agent panels, composer. Tokens in
    `styles/tokens.css`. Check: screenshot side by side with frame 1 s.
 3. **claude** — Core state: `src/core/state.mjs` reads goals, tasks, unread
-   and archived messages, decisions into `ProjectState` using the project's
-   own `.oktober/bin/lib`; `src/core/watch.mjs` polls (2 s) and emits diffs.
+   and archived messages, decisions into `ProjectState` using the vendored
+   library; `src/core/watch.mjs` polls (2 s) and emits full snapshots.
    **codex** writes `tests/state.test.mjs` against fixture projects.
    Check: tests pass; changing a task file updates the UI within 3 s.
 4. **claude** — Sessions: `src/core/sessions.mjs` spawns `claude` / `codex` in
@@ -152,9 +185,14 @@ Each step ends runnable and checkable.
 - [ ] `npm run dist` produces `dist/Oktober Setup <v>.exe` without errors.
 - [ ] The installer runs without admin rights and creates Start-menu and
       desktop shortcuts named "Oktober".
-- [ ] Opening `probelauf` starts both agents inside the window in ≤ 15 s.
+- [ ] Opening `probelauf` (CLIs installed and logged in) shows both agents
+      as `running` (process alive and first output) in ≤ 15 s.
 - [ ] A message to "Beide" appears in both terminals; "Claude" / "Codex" reach
-      only that agent.
+      only that agent; with one agent stopped, "Beide" reports one success and
+      one failure and keeps the text.
+- [ ] Live check: each agent acknowledges a unique owner message from the app.
+- [ ] In the installed app, node-pty, xterm, fonts and icons load (no ASAR
+      path errors); quitting leaves no `claude`/`codex` process behind.
 - [ ] Editing a task status in `.oktober/tasks/` updates progress and the
       Aufgaben view in ≤ 3 s.
 - [ ] An unread `FREIGABE` shows on the approval card; answering it in the app
@@ -171,14 +209,17 @@ Each step ends runnable and checkable.
 1. Target: Windows 10/11 x64 only. Cost if wrong: medium.
 2. The app needs the hub folder (default `C:\Users\HFL\Desktop\oktober`) for
    new projects; opening existing projects works without it. Cost: low.
-3. Owner input is typed into the agent's terminal. An agent sitting in
-   `oktober wait` reads it when the wait returns (≤ 9 min); the panel shows
-   "wartet". A protocol-level wake-up is a hub proposal, not this project.
-   Cost: medium.
+3. Owner input is typed into the agent's terminal. How each CLI handles
+   input while it runs a shell tool such as `oktober wait` is not yet proven;
+   T-009 measures it live and documents the result. A protocol-level wake-up
+   is a hub proposal, not this project. Cost: medium.
 4. Default models: Claude `opus` with effort `max`, subagents `sonnet`
    (`CLAUDE_CODE_SUBAGENT_MODEL`), `haiku` available; Codex `gpt-6.1-sol` with
-   `model_reasoning_effort="ultra"`. Exact Codex IDs for Luna/Astra: to be
-   confirmed by Codex. Cost: low (settings).
+   `model_reasoning_effort="ultra"`; Codex subagents `gpt-6-astra` (max/ultra)
+   and `gpt-6-luna` (max), chosen per spawn unless set in settings
+   (`agents.default_subagent_model`). IDs from Codex's local model cache
+   (client 0.162.0) and OpenAI docs; CLI 0.160.1 not yet tested with each.
+   Cost: low (settings).
 5. Unsigned build: Windows SmartScreen shows "Unbekannter Herausgeber" once.
    Signing needs a paid certificate → owner approval. Cost: low.
 6. Closing the window ends both agent sessions after a confirmation. Cost: low.
