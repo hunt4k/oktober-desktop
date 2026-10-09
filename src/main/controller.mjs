@@ -51,7 +51,7 @@ export function createController({ userDataDir, spawn, emit = () => {}, env = pr
   let current = null; // { root, watcher, ownerLines, linesFile, state }
   let seq = 0;
 
-  sessions.on('data', (agent, chunk) => emit('sessions:data', agent, chunk));
+  sessions.on('data', (agent, chunk, cursor) => emit('sessions:data', agent, chunk, cursor));
   sessions.on('status', (s) => {
     emit('sessions:status', s);
     current?.watcher.refresh();

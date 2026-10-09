@@ -56,7 +56,8 @@ const api = useMock ? (await import('./mock-api.mjs')).createMockApi() : window.
 | `sessions.write(agent, data)` | `true` | raw terminal input from xterm (keys) |
 | `sessions.resize(agent, cols, rows)` | `true` | integers 10–500 / 5–200 |
 | `sessions.buffer(agent)` | `string` | last ~200 KB of output incl. escape codes, to restore xterm |
-| `sessions.onData(cb)` | unsubscribe | `cb(agent, chunk)` |
+| `sessions.snapshot(agent)` | `{ data, cursor, startedAt }` | buffer plus the number of characters this session has emitted so far (additive, Codex proposal, D-018) |
+| `sessions.onData(cb)` | unsubscribe | `cb(agent, chunk, cursor)`; `cursor` = characters emitted by the session including this chunk. Restore: subscribe, take `snapshot`, then append only `chunk.slice(chunk.length - (cursor - snapshot.cursor))` of chunks with `cursor > snapshot.cursor` |
 | `sessions.onStatus(cb)` | unsubscribe | `cb(AgentSession)` |
 | `composer.send({ to, text })` | `{ results: { agent: AgentId; ok: boolean; error: string \| null }[] }` | per recipient: writes `text` + Enter into that PTY. `ok` means **written to the terminal**, not read by the agent. Never throws for one failed recipient of `both`; rejects only for invalid input. Adds one `owner` activity item per recipient with its `delivery`. The UI keeps the text in the composer if any recipient failed |
 | `approvals.answer(id, text)` | `Approval` | appends `Antwort: <text>` to that file in the **open project's** `to-human/`. Rejects with a German message if the id is unknown, already answered, or the file was archived meanwhile. Afterwards `answer` is set and the card shows "beantwortet – wartet auf Agent" until the agent archives the file |

@@ -37,11 +37,16 @@ function stampFromId(id) {
   return isoLocal(new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]));
 }
 
+/** Text without `<!-- … -->` blocks (templates keep their example lines in comments). */
+export function stripComments(text) {
+  return String(text).replace(/\r\n?/g, '\n').replace(/<!--[\s\S]*?(?:-->|$)/g, '');
+}
+
 /** Parse goals.md: `## G-n title`, `Erfolg: …`, `Priorität: n`. */
 export function parseGoals(text) {
   const goals = [];
   let cur = null;
-  for (const line of String(text).replace(/\r\n?/g, '\n').split('\n')) {
+  for (const line of stripComments(text).split('\n')) {
     const h = /^##\s+(G-\d+)\s+(.*)$/.exec(line);
     if (h) {
       cur = { id: h[1], title: h[2].trim(), success: '', priority: 9 };
@@ -60,7 +65,7 @@ export function parseGoals(text) {
 /** Parse decisions.md lines `- <date> · D-nnn · <text> · Grund: <reason> · re: …`, newest first. */
 export function parseDecisions(text) {
   const out = [];
-  for (const line of String(text).replace(/\r\n?/g, '\n').split('\n')) {
+  for (const line of stripComments(text).split('\n')) {
     if (!line.startsWith('- ')) continue;
     const parts = line.slice(2).split(' · ').map((p) => p.trim());
     const idx = parts.findIndex((p) => /^D-\d+$/.test(p));

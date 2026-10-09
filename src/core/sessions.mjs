@@ -76,13 +76,14 @@ export class SessionManager extends EventEmitter {
       pty: null,
       buffer: prev.buffer || '',
       lastOutput: 0,
+      cursor: 0, // characters emitted by this session so far (snapshot/onData alignment)
       stopping: false,
       exited: null,
     };
   }
 
   #public(s) {
-    const { pty, buffer, lastOutput, stopping, exited, ...pub } = s;
+    const { pty, buffer, lastOutput, cursor, stopping, exited, ...pub } = s;
     return { ...pub };
   }
 
@@ -105,6 +106,15 @@ export class SessionManager extends EventEmitter {
 
   buffer(agent) {
     return this.#need(agent).buffer;
+  }
+
+  /**
+   * Buffer plus the cursor at its end. A renderer subscribes to `data` first,
+   * then takes the snapshot and appends only the chunk parts past `cursor`.
+   */
+  snapshot(agent) {
+    const s = this.#need(agent);
+    return { data: s.buffer, cursor: s.cursor, startedAt: s.startedAt };
   }
 
   /** Start from a launch spec (agents.mjs buildLaunch). */
@@ -143,6 +153,8 @@ export class SessionManager extends EventEmitter {
       pty,
       stopping: false,
       lastOutput: 0,
+      cursor: 0,
+      buffer: '', // a new session starts with an empty screen
     });
     s.exited = new Promise((resolve) => {
       pty.onExit(({ exitCode }) => {
@@ -155,11 +167,12 @@ export class SessionManager extends EventEmitter {
     });
     pty.onData((chunk) => {
       s.buffer = (s.buffer + chunk).slice(-BUFFER_LIMIT);
+      s.cursor += chunk.length;
       s.lastOutput = Date.now();
       const changed = s.state === 'starting' || !s.busy;
       if (s.state === 'starting') s.state = 'running';
       s.busy = true;
-      this.emit('data', s.agent, chunk);
+      this.emit('data', s.agent, chunk, s.cursor);
       if (changed) this.#emitStatus(s);
     });
     this.#emitStatus(s);

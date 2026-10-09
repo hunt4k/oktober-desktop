@@ -25,6 +25,9 @@ const STRIP_ENV = ['ELECTRON_RUN_AS_NODE', 'ELECTRON_NO_ATTACH_CONSOLE', 'NODE_O
 export function agentEnv(base = process.env) {
   const env = { ...base };
   for (const k of STRIP_ENV) delete env[k];
+  // Session markers of a surrounding Claude Code (e.g. the app started from a
+  // terminal that runs Claude) would make the agent think it is a child session.
+  for (const k of Object.keys(env)) if (/^(CLAUDECODE$|CLAUDE_CODE_|CLAUDE_PID$|CLAUDE_EFFORT$)/.test(k)) delete env[k];
   const pathKey = Object.keys(env).find((k) => k.toUpperCase() === 'PATH') || 'PATH';
   const parts = String(env[pathKey] || '').split(delimiter).filter(Boolean);
   for (const dir of extraBinDirs(env)) if (!parts.includes(dir)) parts.push(dir);

@@ -72,6 +72,7 @@ export function registerIpc({ getWindow, controller, contract }) {
   });
   handle('sessions:resize', (agent, cols, rows) => controller.sessions.resize(agentArg(agent), cols, rows));
   handle('sessions:buffer', (agent) => controller.sessions.buffer(agentArg(agent)));
+  handle('sessions:snapshot', (agent) => controller.sessions.snapshot(agentArg(agent)));
 
   handle('composer:send', (msg) => {
     const { to, text } = plainObject(msg, 'Nachricht');

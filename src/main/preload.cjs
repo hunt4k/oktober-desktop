@@ -45,6 +45,7 @@ contextBridge.exposeInMainWorld('oktober', {
     write: call('sessions:write'),
     resize: call('sessions:resize'),
     buffer: call('sessions:buffer'),
+    snapshot: call('sessions:snapshot'),
     onData: subscribe('sessions:data'),
     onStatus: subscribe('sessions:status'),
   },

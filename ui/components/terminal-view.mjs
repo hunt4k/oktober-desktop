@@ -2,33 +2,59 @@
  * Terminal tab for one agent (T-008): xterm.js bound to the agent's PTY via
  * window.oktober.sessions (src/contract.md).
  *
- * - Lazy: xterm is created the first time the tab becomes visible.
- * - No lost output: on open (and after every restart) the main process ring
- *   buffer is replayed, then live `sessions.onData` chunks are appended.
- * - Keys go to `sessions.write`; size follows the host via FitAddon +
- *   ResizeObserver and is reported with `sessions.resize`.
- * Agent output is rendered by xterm only (canvas/DOM text), never as HTML.
+ * - Eager: xterm is created on attach(), not when the tab first shows. The
+ *   agent CLIs query the terminal at start-up (device attributes, version)
+ *   and wait for the answers; only a live xterm gives them.
+ * - Exact restore: subscribe first, then `sessions.snapshot()`; live chunks
+ *   are appended only past the snapshot cursor (no gap, no doubling).
+ *   Replies xterm produces while replaying old output are not sent to the
+ *   agent - they answer questions the agent asked long ago.
+ * - Screen identity = project path + session start; a new project or a
+ *   restarted session replaces the screen.
+ * - Typing only while the project is compatible and the session runs;
+ *   otherwise a short German hint appears. Automatic terminal replies are
+ *   always forwarded (see REPLY).
+ * - Pure grey palette (D-005), including the 16 ANSI colours.
+ * Agent output is rendered by xterm only, never as HTML.
  *
  * Usage (ui/app.mjs):
  *   const term = createTerminalView(agent, api);
- *   term.attach(panel.terminal);                       // the panel's terminal-host
+ *   term.attach(panel.terminal);
  *   panel.root.addEventListener('terminalvisibility', (e) => term.setVisible(e.detail.visible));
- *   term.update(state);                                // on every ProjectState
- *   term.dispose();                                    // on teardown
+ *   term.update(state);   // on every ProjectState
+ *   term.dispose();       // on teardown
  */
 import { Terminal } from '../../node_modules/@xterm/xterm/lib/xterm.mjs';
 import { FitAddon } from '../../node_modules/@xterm/addon-fit/lib/addon-fit.mjs';
 
+const MIN_COLS = 10;
+// Terminal replies xterm sends on its own (device attributes, cursor report,
+// version, colour and mode queries). They always reach a running agent: the
+// CLIs wait for them at start-up. xterm's disableStdin would drop them too.
+const REPLY = /^\x1b(?:\[[?>]?[\d;]*[cRnu]|\[\?[\d;]+\$y|P[\s\S]*\x1b\\|\][\s\S]*(?:\x07|\x1b\\)|\[[IO])$/;
+const MIN_ROWS = 5;
+const HINT_MS = 2500;
 const css = (name, fallback) => getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
 
+/** ANSI colours mapped onto greys: distinct by brightness, no hue (D-005). */
 function theme() {
+  const fg = css('--okt-color-text', '#f2f2f2');
+  const bg = css('--okt-color-canvas', '#0d0d0d');
   return {
-    background: css('--okt-color-canvas', '#0d0d0d'),
-    foreground: css('--okt-color-text', '#f2f2f2'),
-    cursor: css('--okt-color-text', '#f2f2f2'),
-    cursorAccent: css('--okt-color-canvas', '#0d0d0d'),
+    background: bg,
+    foreground: fg,
+    cursor: fg,
+    cursorAccent: bg,
     selectionBackground: css('--okt-color-surface-hover', '#292929'),
     selectionInactiveBackground: css('--okt-color-surface-elevated', '#202020'),
+    black: '#1a1a1a', brightBlack: '#5c5c5c',
+    red: '#bdbdbd', brightRed: '#e0e0e0',
+    green: '#a8a8a8', brightGreen: '#d6d6d6',
+    yellow: '#c9c9c9', brightYellow: '#ebebeb',
+    blue: '#949494', brightBlue: '#c2c2c2',
+    magenta: '#b0b0b0', brightMagenta: '#dadada',
+    cyan: '#9e9e9e', brightCyan: '#cccccc',
+    white: '#d4d4d4', brightWhite: '#f2f2f2',
   };
 }
 
@@ -37,110 +63,159 @@ export function createTerminalView(agent, api) {
   let term = null;
   let fit = null;
   let observer = null;
+  let hint = null;
+  let hintTimer = null;
   let visible = false;
-  let startedAt = null; // identifies the PTY session the screen belongs to
-  let loading = null;
-  const pending = []; // live chunks that arrive while the buffer is replayed
-  const offs = [];
+  let identity = null; // `${projectPath}|${startedAt}`
+  let canType = false;
+  let disposed = false;
+  let restoring = null; // token of the running restore
+  let base = 0; // session cursor at the end of what the screen shows
+  const queued = []; // [chunk, cursor] that arrive during a restore
 
-  const fitNow = () => {
-    if (!term || !visible || !host?.isConnected || host.clientWidth < 20) return;
+  const name = agent === 'claude' ? 'Claude' : 'Codex';
+
+  function showHint(text) {
+    if (!hint) return;
+    hint.textContent = text;
+    hint.hidden = false;
+    clearTimeout(hintTimer);
+    hintTimer = setTimeout(() => {
+      if (hint) hint.hidden = true;
+    }, HINT_MS);
+  }
+
+  function fitNow() {
+    if (!term || !visible || !host?.isConnected || host.clientWidth < 40 || host.clientHeight < 40) return;
     try {
       fit.fit();
     } catch {
-      return; // host not laid out yet
+      return; // not laid out yet
     }
+    if (term.cols < MIN_COLS || term.rows < MIN_ROWS) return; // contract minimum; keep the PTY at its last size
     api.sessions.resize(agent, term.cols, term.rows).catch(() => {});
-  };
+  }
 
-  async function replay() {
-    if (!term) return;
-    const mine = (loading = Symbol('load'));
-    pending.length = 0;
-    let text = '';
-    try {
-      text = await api.sessions.buffer(agent);
-    } catch {
-      text = '';
+  /** Append live output, skipping what the screen already shows. */
+  function append(chunk, cursor) {
+    if (typeof cursor !== 'number') {
+      term.write(chunk); // older main process without cursors
+      return;
     }
-    if (mine !== loading) return; // a newer replay started meanwhile
+    if (cursor <= base) return;
+    const fresh = cursor - base >= chunk.length ? chunk : chunk.slice(chunk.length - (cursor - base));
+    base = cursor;
+    term.write(fresh);
+  }
+
+  async function restore() {
+    if (!term) return;
+    const token = (restoring = Symbol('restore'));
+    queued.length = 0;
+    let snap = { data: '', cursor: 0 };
+    try {
+      snap = typeof api.sessions.snapshot === 'function'
+        ? await api.sessions.snapshot(agent)
+        : { data: await api.sessions.buffer(agent), cursor: null };
+    } catch {
+      // no session yet: start from an empty screen
+    }
+    if (token !== restoring || !term) return;
     term.reset();
-    term.write(text);
-    for (const chunk of pending.splice(0)) term.write(chunk);
-    loading = null;
+    base = typeof snap.cursor === 'number' ? snap.cursor : 0;
+    // Replies to queries inside old output must not reach the agent: keep
+    // `restoring` set until xterm has parsed the replay.
+    term.write(snap.data || '', () => {
+      if (token !== restoring || !term) return;
+      for (const [chunk, cursor] of queued.splice(0)) append(chunk, cursor);
+      restoring = null;
+    });
   }
 
   function create() {
-    if (term || !host) return;
-    host.replaceChildren();
+    if (term || !host || disposed) return;
+    hint = Object.assign(document.createElement('div'), { className: 'terminal-hint', hidden: true });
+    hint.setAttribute('role', 'status');
+    const screen = Object.assign(document.createElement('div'), { className: 'terminal-screen' });
+    host.replaceChildren(screen, hint);
     term = new Terminal({
       fontFamily: css('--okt-font-mono', 'Cascadia Mono, Consolas, monospace'),
       fontSize: 13,
       lineHeight: 1.2,
       cursorBlink: false,
       scrollback: 5000,
-      allowProposedApi: false,
-      convertEol: false,
       theme: theme(),
     });
     fit = new FitAddon();
     term.loadAddon(fit);
-    term.open(host);
+    term.open(screen);
     term.onData((data) => {
-      api.sessions.write(agent, data).catch(() => {}); // stopped agent: keys are dropped, the panel shows the state
+      if (restoring) return; // answers to replayed queries
+      if (REPLY.test(data)) {
+        api.sessions.write(agent, data).catch(() => {});
+        return;
+      }
+      if (!canType) {
+        showHint(`${name} nimmt gerade keine Eingaben an.`);
+        return;
+      }
+      api.sessions.write(agent, data).catch((err) => showHint(err?.message || 'Eingabe nicht gesendet.'));
     });
-    // Ctrl+C copies when text is selected, otherwise it goes to the agent (interrupt). Ctrl+V pastes.
+    // Ctrl+C copies a selection, otherwise it interrupts the agent. Ctrl+V pastes through the browser paste event.
     term.attachCustomKeyEventHandler((event) => {
       if (event.type !== 'keydown' || !event.ctrlKey) return true;
       if (event.key === 'c' && term.hasSelection()) {
         navigator.clipboard?.writeText(term.getSelection()).catch(() => {});
         return false;
       }
-      if (event.key === 'v') return false; // the browser's paste event reaches xterm, which sends it as input
-      return true;
+      return event.key !== 'v';
     });
     observer = new ResizeObserver(() => fitNow());
     observer.observe(host);
-    replay();
+    restore();
   }
 
-  offs.push(api.sessions.onData((who, chunk) => {
+  const offData = api.sessions.onData((who, chunk, cursor) => {
     if (who !== agent || !term) return;
-    if (loading) pending.push(chunk);
-    else term.write(chunk);
-  }));
+    if (restoring) queued.push([chunk, cursor]);
+    else append(chunk, cursor);
+  });
 
   return {
     attach(element) {
+      if (disposed) return;
       host = element;
-      if (visible) create();
+      create();
     },
     setVisible(isVisible) {
       visible = Boolean(isVisible);
-      if (!visible) return;
-      if (!term) create();
+      if (!visible || !term) return;
       requestAnimationFrame(() => {
         fitNow();
         term?.focus();
       });
     },
-    /** A new PTY session (start/restart) replaces the screen with its own buffer. */
     update(state) {
+      if (!term) return;
       const session = state?.sessions?.find((s) => s.agent === agent);
-      const next = session?.startedAt ?? null;
-      if (next !== startedAt) {
-        startedAt = next;
-        if (term) replay();
+      const next = `${state?.project?.path ?? ''}|${session?.startedAt ?? ''}`;
+      canType = state?.protocol?.compatible !== false && ['starting', 'running'].includes(session?.state);
+      if (next !== identity) {
+        identity = next;
+        restore();
       }
     },
     focus() {
       term?.focus();
     },
     dispose() {
-      offs.forEach((off) => off());
+      disposed = true;
+      offData();
+      clearTimeout(hintTimer);
       observer?.disconnect();
       term?.dispose();
       term = null;
+      hint = null;
     },
   };
 }
