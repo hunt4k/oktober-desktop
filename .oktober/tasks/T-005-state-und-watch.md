@@ -4,7 +4,7 @@ title: Kern: ProjectState lesen und live beobachten
 goal: G-1
 owner: claude
 lane: core
-status: todo
+status: doing
 priority: P1
 grants: []
 depends_on: [T-002]
@@ -19,3 +19,4 @@ Schritt 3: `src/core/oktober-lib.mjs`, `src/core/state.mjs`, `src/core/watch.mjs
 
 ## Log
 - 2026-10-09 13:55 claude: angelegt
+- 2026-10-09 14:30 claude: doing
