@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Oktober — Freigaben (Dev-Vorschau)</title>
+  <link rel="stylesheet" href="../../styles/fonts.css">
+  <link rel="stylesheet" href="../../styles/tokens.css">
+  <link rel="stylesheet" href="../../styles/views.css">
+  <link rel="stylesheet" href="../../styles/approvals.css">
+  <style>
+    /* Dev page chrome only: stand-in cards so the dialog opens over something that looks like the shell. */
+    html, body { height: 100%; margin: 0; }
+    body { background: var(--okt-color-canvas); color: var(--okt-color-text); font-family: var(--okt-font-body); font-size: var(--okt-text-sm); overflow: hidden; }
+    .dev-shell { display: grid; grid-template-columns: var(--okt-sidebar-width) minmax(0, 1fr); height: 100%; }
+    .dev-sidebar { display: flex; flex-direction: column; gap: var(--okt-space-2); padding: var(--okt-space-6) var(--okt-space-4); border-right: 1px solid var(--okt-color-border-subtle); }
+    .dev-sidebar b { font-size: var(--okt-text-xl); letter-spacing: -0.01em; }
+    .dev-sidebar span, .dev-label { color: var(--okt-color-text-muted); font-size: var(--okt-text-xs); line-height: var(--okt-line-height-label); letter-spacing: var(--okt-letter-spacing-label); text-transform: uppercase; }
+    .dev-main { display: flex; flex-direction: column; gap: var(--okt-space-4); min-width: 0; padding: var(--okt-content-padding); overflow: hidden; }
+    .dev-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--okt-space-2) var(--okt-space-6); }
+    .dev-group { display: inline-flex; align-items: center; gap: var(--okt-space-1); }
+    .dev-group > .dev-label { margin-right: var(--okt-space-2); }
+    .dev-group button { min-height: 28px; padding: 0 var(--okt-space-3); border: 1px solid var(--okt-color-border); border-radius: var(--okt-radius-pill); background: transparent; color: var(--okt-color-text-secondary); font: inherit; font-size: var(--okt-text-xs); cursor: pointer; }
+    .dev-group button:hover { background: var(--okt-color-surface-hover); color: var(--okt-color-text); }
+    .dev-group button[aria-pressed="true"] { background: var(--okt-color-surface-inverse); border-color: var(--okt-color-surface-inverse); color: var(--okt-color-text-inverse); font-weight: var(--okt-font-weight-semibold); }
+    .dev-group label { display: inline-flex; align-items: center; gap: var(--okt-space-2); color: var(--okt-color-text-secondary); font-size: var(--okt-text-xs); }
+    .dev-group :focus-visible { outline: var(--okt-focus-width) solid var(--okt-color-focus); outline-offset: var(--okt-focus-offset); }
+    .dev-cards { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: var(--okt-grid-gap); }
+    .dev-card { display: flex; flex-direction: column; gap: var(--okt-space-2); min-height: var(--okt-summary-card-min-height); padding: var(--okt-space-4); border: 1px solid var(--okt-color-border); border-radius: var(--okt-radius-base); background: var(--okt-color-surface); color: inherit; font: inherit; text-align: left; }
+    .dev-card strong { font-size: var(--okt-text-xl); line-height: var(--okt-line-height-heading); }
+    .dev-card p { margin: 0; color: var(--okt-color-text-secondary); }
+    button.dev-card { position: relative; cursor: pointer; transition: background-color var(--okt-duration-fast) var(--okt-ease-standard); }
+    button.dev-card:hover { background: var(--okt-color-surface-elevated); }
+    button.dev-card:focus-visible { outline: var(--okt-focus-width) solid var(--okt-color-focus); outline-offset: var(--okt-focus-offset); }
+    button.dev-card .icon { position: absolute; right: var(--okt-space-4); bottom: var(--okt-space-4); transform: rotate(45deg); filter: invert(1) brightness(0.718); }
+    .dev-log { flex: 1 1 auto; min-height: 0; margin: 0; padding: var(--okt-space-3) var(--okt-space-4); overflow: auto; list-style: none; border: 1px solid var(--okt-color-border-subtle); border-radius: var(--okt-radius-base); color: var(--okt-color-text-secondary); font-family: var(--okt-font-mono); font-size: var(--okt-text-xs); line-height: 1.7; }
+  </style>
+  <script type="module" src="approvals.mjs"></script>
+</head>
+<body>
+  <div class="dev-shell">
+    <aside class="dev-sidebar" aria-hidden="true"><b>Oktober</b><span>Dev-Vorschau T-013<br>Platzhalter für die Seitenleiste</span></aside>
+    <div class="dev-main">
+      <div class="dev-bar" role="toolbar" aria-label="Dev-Steuerung">
+        <div class="dev-group" id="source-switch"><span class="dev-label">Daten</span></div>
+        <div class="dev-group" id="race-tools"><span class="dev-label">Rennen</span></div>
+      </div>
+      <section class="dev-cards" aria-label="Projektstatus (Platzhalter)">
+        <article class="dev-card"><span class="dev-label">Aktuelles Ziel</span><strong>Oktober als Desktop-App</strong><p>Eine klare Oberfläche. Zwei Agenten. Ein gemeinsamer Plan.</p></article>
+        <article class="dev-card"><span class="dev-label">Fortschritt</span><strong>8 / 12</strong><p>Aufgaben abgeschlossen</p></article>
+        <div id="stat-slot"></div>
+      </section>
+      <span class="dev-label">API-Aufrufe</span>
+      <ol class="dev-log" id="api-log" aria-label="Protokoll der API-Aufrufe"></ol>
+    </div>
+  </div>
+</body>
+</html>

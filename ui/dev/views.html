@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Oktober — Ansichten (Dev-Vorschau)</title>
+  <link rel="stylesheet" href="../../styles/fonts.css">
+  <link rel="stylesheet" href="../../styles/tokens.css">
+  <link rel="stylesheet" href="../../styles/views.css">
+  <style>
+    /* Dev page chrome only: a stand-in for the shell (sidebar width, content padding) so sizes match 1280x800. */
+    html, body { height: 100%; margin: 0; }
+    body { background: var(--okt-color-canvas); color: var(--okt-color-text); font-family: var(--okt-font-body); font-size: var(--okt-text-sm); overflow: hidden; }
+    .dev-shell { display: grid; grid-template-columns: var(--okt-sidebar-width) minmax(0, 1fr); height: 100%; }
+    .dev-sidebar { display: flex; flex-direction: column; gap: var(--okt-space-2); padding: var(--okt-space-6) var(--okt-space-4); border-right: 1px solid var(--okt-color-border-subtle); background: var(--okt-color-canvas); }
+    .dev-sidebar b { font-size: var(--okt-text-xl); letter-spacing: -0.01em; }
+    .dev-sidebar span { color: var(--okt-color-text-muted); font-size: var(--okt-text-xs); line-height: var(--okt-line-height-label); }
+    .dev-main { display: flex; flex-direction: column; gap: var(--okt-space-4); min-width: 0; min-height: 0; padding: var(--okt-content-padding); }
+    .dev-bar { display: flex; flex: none; flex-wrap: wrap; align-items: center; gap: var(--okt-space-2) var(--okt-space-6); }
+    .dev-group { display: inline-flex; align-items: center; gap: var(--okt-space-1); }
+    .dev-group > span { margin-right: var(--okt-space-2); font-size: var(--okt-text-xs); letter-spacing: var(--okt-letter-spacing-label); text-transform: uppercase; color: var(--okt-color-text-muted); }
+    .dev-group button { min-height: 28px; padding: 0 var(--okt-space-3); border: 1px solid var(--okt-color-border); border-radius: var(--okt-radius-pill); background: transparent; color: var(--okt-color-text-secondary); font: inherit; font-size: var(--okt-text-xs); cursor: pointer; }
+    .dev-group button:hover { background: var(--okt-color-surface-hover); color: var(--okt-color-text); }
+    .dev-group button[aria-pressed="true"] { background: var(--okt-color-surface-inverse); border-color: var(--okt-color-surface-inverse); color: var(--okt-color-text-inverse); font-weight: var(--okt-font-weight-semibold); }
+    .dev-group button:focus-visible { outline: var(--okt-focus-width) solid var(--okt-color-focus); outline-offset: var(--okt-focus-offset); }
+    #view-host { display: flex; flex: 1 1 auto; flex-direction: column; min-width: 0; min-height: 0; }
+  </style>
+  <script type="module" src="views.mjs"></script>
+</head>
+<body>
+  <div class="dev-shell">
+    <aside class="dev-sidebar" aria-hidden="true"><b>Oktober</b><span>Dev-Vorschau T-015<br>Platzhalter für die Seitenleiste</span></aside>
+    <div class="dev-main">
+      <div class="dev-bar" role="toolbar" aria-label="Dev-Steuerung">
+        <div class="dev-group" id="view-switch"><span>Ansicht</span></div>
+        <div class="dev-group" id="source-switch"><span>Daten</span></div>
+      </div>
+      <div id="view-host"></div>
+    </div>
+  </div>
+</body>
+</html>
