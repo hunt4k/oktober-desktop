@@ -1,0 +1,99 @@
+/*
+ * Oktober Black — T-003. Source: brand/oktober-black-claude.mp4.
+ * Reference states: 1s shell, 8s recipient popover, 16s result card.
+ * Opening layout inspected at 0s; 8s/16s sampled directly.
+ * Geometry/type sizes are technical layout choices. Owner D-005: grayscale.
+ * Screenshot acceptance: 1920x1080 and 1280x800; window minimum: 1100x700.
+ * App font: locally bundled Inter (D-008); motion: WIED-STANDARDS.md section 6.
+ */
+:root {
+  --okt-color-canvas: #0d0d0d;
+  --okt-color-surface: #151515;
+  --okt-color-surface-elevated: #202020;
+  --okt-color-surface-hover: #292929;
+  --okt-color-surface-inverse: #f2f2f2;
+  /* AA body contrast: text/surface 16.31; secondary/hover 7.25; muted/hover 4.80. */
+  --okt-color-text: #f2f2f2;
+  --okt-color-text-secondary: #b7b7b7;
+  --okt-color-text-muted: #949494;
+  --okt-color-text-inverse: #0d0d0d;
+  --okt-color-text-disabled: #767676;
+  /* border/surface 1.47 is decorative; control-border/hover 3.20 defines controls. */
+  --okt-color-border: #343434;
+  --okt-color-border-subtle: #292929;
+  --okt-color-border-control: #767676;
+  --okt-color-focus: #f2f2f2;
+  --okt-color-progress: #d4d4d4;
+  --okt-color-icon: #b7b7b7;
+  --okt-color-icon-active: #f2f2f2;
+  --okt-font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --okt-font-heading: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --okt-font-mono: "Cascadia Mono", "Consolas", monospace;
+  --okt-font-weight-regular: 400;
+  --okt-font-weight-semibold: 600;
+  --okt-font-weight-bold: 700;
+  --okt-text-xs: 0.75rem;
+  --okt-text-sm: 0.875rem;
+  --okt-text-base: 1rem;
+  --okt-text-lg: 1.125rem;
+  --okt-text-xl: 1.5rem;
+  --okt-text-2xl: 1.75rem;
+  --okt-line-height-body: 1.45;
+  --okt-line-height-heading: 1.2;
+  --okt-line-height-label: 1.35;
+  --okt-letter-spacing-label: 0.08em;
+  --okt-space-1: 4px;
+  --okt-space-2: 8px;
+  --okt-space-3: 12px;
+  --okt-space-4: 16px;
+  --okt-space-6: 24px;
+  --okt-space-8: 32px;
+  --okt-sidebar-width: 208px;
+  --okt-content-padding: 24px;
+  --okt-grid-gap: 16px;
+  --okt-window-min-width: 1100px;
+  --okt-window-min-height: 700px;
+  --okt-summary-card-min-height: 112px;
+  --okt-composer-min-height: 144px;
+  --okt-control-min-height: 36px;
+  --okt-touch-target-min-size: 44px;
+  --okt-icon-sm: 16px;
+  --okt-icon-base: 20px;
+  --okt-icon-lg: 24px;
+  --okt-icon-stroke-width: 2;
+  --okt-border-width: 1px;
+  --okt-focus-width: 2px;
+  --okt-focus-offset: 2px;
+  --okt-radius-sm: 6px;
+  --okt-radius-base: 12px;
+  --okt-radius-lg: 16px;
+  --okt-radius-window: 24px;
+  --okt-radius-pill: 999px;
+  --okt-duration-fast: 160ms;
+  --okt-duration-base: 280ms;
+  --okt-duration-slow: 480ms;
+  --okt-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --okt-ease-emphasis: cubic-bezier(0.05, 0.7, 0.1, 1);
+  --okt-ease-exit: cubic-bezier(0.3, 0, 1, 1);
+  --okt-motion-exit-factor: 0.7;
+  --okt-duration-exit-fast: 112ms;
+  --okt-duration-exit-base: 196ms;
+  --okt-duration-exit-slow: 336ms;
+  --okt-duration-focus: 0ms;
+  --okt-motion-stagger: 40ms;
+  --okt-motion-stagger-max-siblings: 5;
+  --okt-motion-distance: 16px;
+  --okt-duration-reduced-max: 160ms;
+}
+
+/* Consumers suppress scale/loops. Reduced motion: final states or <=160ms fade. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --okt-duration-base: 160ms;
+    --okt-duration-slow: 160ms;
+    --okt-duration-exit-base: 112ms;
+    --okt-duration-exit-slow: 112ms;
+    --okt-motion-stagger: 0ms;
+    --okt-motion-distance: 0px;
+  }
+}

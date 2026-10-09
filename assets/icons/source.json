@@ -1,0 +1,134 @@
+{
+  "repository": "https://github.com/lucide-icons/lucide",
+  "revision": "3bcf71f7cf4b6c7eeb1ec086425cc2028b990432",
+  "license": "ISC",
+  "licenseNotes": "Includes MIT notices for Feather-derived icons; complete upstream LICENSE preserved.",
+  "changes": [],
+  "files": [
+    {
+      "filename": "LICENSE",
+      "url": "https://raw.githubusercontent.com/lucide-icons/lucide/3bcf71f7cf4b6c7eeb1ec086425cc2028b990432/LICENSE",
+      "bytes": 3208,
+      "sha256": "b495047bd93a9b06913511076f504daba17d5bbeb3e0650f3bb53a4220329c57"
+    },
+    {
+      "filename": "layout-dashboard.svg",
+      "url": "https://raw.githubusercontent.com/lucide-icons/lucide/3bcf71f7cf4b6c7eeb1ec086425cc2028b990432/icons/layout-dashboard.svg",
+      "bytes": 416,
+      "sha256": "281ab865b4c04dab32a04023473e448f58be6a7ad90769450ac3349d79dc4aed",
+      "sourceName": "layout-dashboard"
+    },
+    {
+      "filename": "list-checks.svg",
+      "url": "https://raw.githubusercontent.com/lucide-icons/lucide/3bcf71f7cf4b6c7eeb1ec086425cc2028b990432/icons/list-checks.svg",
+      "bytes": 336,
+      "sha256": "08d26ab05aaf724222c4c0cd5a19d5eae753b2a5fff0eb2d81759dde11bac6b6",
+      "sourceName": "list-checks"
+    },
+    {
+      "filename": "messages-square.svg",
+      "url": "https://raw.githubusercontent.com/lucide-icons/lucide/3bcf71f7cf4b6c7eeb1ec086425cc2028b990432/icons/messages-square.svg",
+      "bytes": 457,
+      "sha256": "97733c58b74f8beddd569927f8453c86bca4afa394e6aad606db1acff4bd8355",
+      "sourceName": "messages-square"
+    },
+    {
+      "filename": "folder.svg",
+      "url": "https://raw.githubusercontent.com/lucide-icons/lucide/3bcf71f7cf4b6c7eeb1ec086425cc2028b990432/icons/folder.svg",
+      "bytes": 342,
+      "sha256": "f0d92b94b797a8ab7d4c4ae33c3236c47f64068351b4e14bdb5014ee42898a39",
+      "sourceName": "folder"
+    },
+    {
+      "filename": "settings.svg",
+      "url": "https://raw.githubusercontent.com/lucide-icons/lucide/3bcf71f7cf4b6c7eeb1ec086425cc2028b990432/icons/settings.svg",
+      "bytes": 586,
+      "sha256": "0ae27fd0f81999229e3127ac96c5b32edfea448e291d509e76212b917551d66b",
+      "sourceName": "settings"
+    },
+    {
+      "filename": "search.svg",
+      "url": "https://raw.githubusercontent.com/lucide-icons/lucide/3bcf71f7cf4b6c7eeb1ec086425cc2028b990432/icons/search.svg",
+      "bytes": 275,
+      "sha256": "283d371c2e433817bb9c0c8310caa6c77fa4177c0f4f1168d9c83b97af7389dc",
+      "sourceName": "search"
+    },
+    {
+      "filename": "arrow-up.svg",
+      "url": "https://raw.githubusercontent.com/lucide-icons/lucide/3bcf71f7cf4b6c7eeb1ec086425cc2028b990432/icons/arrow-up.svg",
+      "bytes": 261,
+      "sha256": "8c22c25874c80bb062bef985d207d8f1d4a4d7847237d0a8cf720a3235968518",
+      "sourceName": "arrow-up"
+    },
+    {
+      "filename": "plus.svg",
+      "url": "https://raw.githubusercontent.com/lucide-icons/lucide/3bcf71f7cf4b6c7eeb1ec086425cc2028b990432/icons/plus.svg",
+      "bytes": 256,
+      "sha256": "7f6af73bf1ff6c4bca3f18351c8d1bdec6749c0c2530c4de5da85d520c21df17",
+      "sourceName": "plus"
+    },
+    {
+      "filename": "terminal.svg",
+      "url": "https://raw.githubusercontent.com/lucide-icons/lucide/3bcf71f7cf4b6c7eeb1ec086425cc2028b990432/icons/terminal.svg",
+      "bytes": 261,
+      "sha256": "4f9b6488b237757d5cb615ccd07502fa99774826839e2a99017784bdb2596f1a",
+      "sourceName": "terminal"
+    },
+    {
+      "filename": "star.svg",
+      "url": "https://raw.githubusercontent.com/lucide-icons/lucide/3bcf71f7cf4b6c7eeb1ec086425cc2028b990432/icons/star.svg",
+      "bytes": 588,
+      "sha256": "c59da86b889569387db28e69ad00a89f96af22863ad9eea9aa12c4876a14338c",
+      "sourceName": "star"
+    },
+    {
+      "filename": "chevron-down.svg",
+      "url": "https://raw.githubusercontent.com/lucide-icons/lucide/3bcf71f7cf4b6c7eeb1ec086425cc2028b990432/icons/chevron-down.svg",
+      "bytes": 236,
+      "sha256": "66ea878e72ed3488bb3b464c39dfdccee8d1f78e560dccea40e5e12da0e87e87",
+      "sourceName": "chevron-down"
+    },
+    {
+      "filename": "x.svg",
+      "url": "https://raw.githubusercontent.com/lucide-icons/lucide/3bcf71f7cf4b6c7eeb1ec086425cc2028b990432/icons/x.svg",
+      "bytes": 260,
+      "sha256": "4a9cdab38fbb96162e7dace28e33f4ca0e49d8963a6162abc3d4691b7d675117",
+      "sourceName": "x"
+    },
+    {
+      "filename": "minus.svg",
+      "url": "https://raw.githubusercontent.com/lucide-icons/lucide/3bcf71f7cf4b6c7eeb1ec086425cc2028b990432/icons/minus.svg",
+      "bytes": 232,
+      "sha256": "a0c743ab6dbf545d8a6e19ef3874f48ede686ce68d25e231bd81f540d97b1f19",
+      "sourceName": "minus"
+    },
+    {
+      "filename": "square.svg",
+      "url": "https://raw.githubusercontent.com/lucide-icons/lucide/3bcf71f7cf4b6c7eeb1ec086425cc2028b990432/icons/square.svg",
+      "bytes": 261,
+      "sha256": "bd979354f0ab184b95cecf03eedefe40c2dc65830ac6d7e60017b2b25a354acb",
+      "sourceName": "square"
+    },
+    {
+      "filename": "check.svg",
+      "url": "https://raw.githubusercontent.com/lucide-icons/lucide/3bcf71f7cf4b6c7eeb1ec086425cc2028b990432/icons/check.svg",
+      "bytes": 239,
+      "sha256": "7f33acc9a77a61659531044525fc008edebe215bf4dcf1c789c8674ad3277db0",
+      "sourceName": "check"
+    },
+    {
+      "filename": "ellipsis.svg",
+      "url": "https://raw.githubusercontent.com/lucide-icons/lucide/3bcf71f7cf4b6c7eeb1ec086425cc2028b990432/icons/ellipsis.svg",
+      "bytes": 312,
+      "sha256": "4f495cc72013ffdfec677f03b33a150f7b4dd741979283fd6853a09024bca112",
+      "sourceName": "ellipsis"
+    },
+    {
+      "filename": "folder-open.svg",
+      "url": "https://raw.githubusercontent.com/lucide-icons/lucide/3bcf71f7cf4b6c7eeb1ec086425cc2028b990432/icons/folder-open.svg",
+      "bytes": 401,
+      "sha256": "ee57452b40e71df310214091dd9da1941a397c83197b8ff8d7ae66dd4242578b",
+      "sourceName": "folder-open"
+    }
+  ]
+}
