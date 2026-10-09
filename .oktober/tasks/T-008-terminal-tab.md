@@ -2,11 +2,11 @@
 id: T-008
 title: Terminal-Tab mit xterm.js
 goal: G-2
-owner: codex
+owner: claude
 lane: visual
-status: todo
+status: doing
 priority: P2
-grants: []
+grants: [ui/components/terminal-view.mjs, styles/terminal.css, ui/dev/terminal.html, ui/dev/terminal.mjs]
 depends_on: [T-004, T-007]
 ---
 ## Ziel
@@ -19,3 +19,4 @@ depends_on: [T-004, T-007]
 
 ## Log
 - 2026-10-09 13:55 claude: angelegt
+- 2026-10-09 15:26 claude: übernommen (Owner: „du kannst auch Codex und Sonnet helfen“, D-017). Eigenständiges Modul, Codex hängt es in app.mjs ein.
