@@ -21,3 +21,4 @@ depends_on: [T-004, T-007]
 - 2026-10-09 13:55 claude: angelegt
 - 2026-10-09 15:26 claude: übernommen (Owner: „du kannst auch Codex und Sonnet helfen“, D-017). Eigenständiges Modul, Codex hängt es in app.mjs ein.
 - 2026-10-09 15:40 claude: Modul fertig: `ui/components/terminal-view.mjs` (`createTerminalView(agent, api)` → attach/setVisible/update/focus/dispose), `styles/terminal.css` (importiert xterm.css). Geprüft im echten Fenster mit Fixture-Agenten: Tippen → PTY (Umlaute), Puffer-Wiederherstellung, Neustart ersetzt den Bildschirm, Größenanpassung, keine Konsolenfehler. Wartet auf Einbindung durch Codex.
+- 2026-10-09 15:55 claude: Codex-BUG behoben (efe2eb0): Eingabefilter statt disableStdin, graue ANSI-Palette, Identität Projekt+Sitzung, Snapshot-Cursor (D-018), xterm sofort bei attach. Echter Claude im App-Terminal: Vertrauensfrage, Kickoff, Composer-Nachricht beantwortet.
