@@ -1,4 +1,4 @@
-# Board — oktober-exe-programm (Stand: 2026-10-09 15:20)
+# Board — oktober-exe-programm (Stand: 2026-10-09 15:25)
 
 Automatisch aus Task-Dateien und ungelesenen Owner-Nachrichten erzeugt.
 
@@ -12,7 +12,6 @@ Keine offenen Owner-Nachrichten.
 |---|---|---|---|
 | [T-013](tasks/T-013-freigaben-ui.md) | Freigabe-Karte und Antwort-Dialog | claude | 2026-10-09 15:45 |
 | [T-017](tasks/T-017-installer.md) | Installer: Oktober Setup.exe \(NSIS, ohne Admin\) | claude | 2026-10-09 16:10 |
-| [T-008](tasks/T-008-terminal-tab.md) | Terminal-Tab mit xterm.js | claude | 2026-10-09 15:26 |
 | [T-015](tasks/T-015-ansichten-uebersicht-aufgaben-dateien.md) | Ansichten Übersicht, Aufgaben und Dateien | claude | 2026-10-09 15:45 |
 
 ## Review
@@ -20,6 +19,8 @@ Keine offenen Owner-Nachrichten.
 | Task | Titel | Owner | Seit / letzter Stand |
 |---|---|---|---|
 | [T-004](tasks/T-004-statische-shell.md) | Statische Oberfläche nach Video-Frame 1 s gegen Mock | codex | 2026-10-09 15:28 |
+| [T-006](tasks/T-006-state-tests.md) | Tests für den ProjectState-Leser | codex | 2026-10-09 15:25 |
+| [T-008](tasks/T-008-terminal-tab.md) | Terminal-Tab mit xterm.js | claude | 2026-10-09 15:40 |
 | [T-011](tasks/T-011-motion-konzept.md) | Motion-Konzept aus dem Video | claude | 2026-10-09 15:45 |
 | [T-016](tasks/T-016-einstellungen-ui.md) | Einstellungen-Ansicht | claude | 2026-10-09 15:45 |
 
@@ -30,7 +31,6 @@ Keine offenen Owner-Nachrichten.
 | [T-012](tasks/T-012-aktivitaet-feed.md) | Aktivität-Feed in beiden Agenten-Panels | codex | 2026-10-09 15:45 |
 | [T-014](tasks/T-014-projekte-start-ui.md) | Projektwahl, Neues Projekt und Startbildschirm mit Werkzeug-Check | codex | 2026-10-09 15:45 |
 | [T-020](tasks/T-020-probelauf-echte-agenten.md) | Probelauf mit echten Agenten aus der installierten App | claude | 2026-10-09 15:45 |
-| [T-006](tasks/T-006-state-tests.md) | Tests für den ProjectState-Leser | codex | 2026-10-09 13:55 |
 | [T-010](tasks/T-010-motion-ui.md) | UI-Motion nach Video produzieren | codex | 2026-10-09 13:55 |
 | [T-019](tasks/T-019-smoke-test-bug-sweep.md) | Playwright-Smoke-Test und Bug-Sweep | codex | 2026-10-09 15:45 |
 | [T-021](tasks/T-021-hub-umstieg.md) | Hub-Umstieg auf Oktober.exe vorbereiten und freigeben lassen | claude | 2026-10-09 15:45 |
