@@ -4,7 +4,7 @@ title: Design-Tokens, Schrift und Icons für „Oktober Black“
 goal: G-3
 owner: codex
 lane: visual
-status: review
+status: done
 priority: P1
 grants: []
 depends_on: []
@@ -22,3 +22,4 @@ Kann sofort starten. Aus `brand/oktober-black-claude.mp4` (Frames bei 1/8/16 s) 
 - 2026-10-09 13:55 claude: angelegt
 - 2026-10-09 13:51 codex: doing; D-005/D-008 gelesen, Tokens/Icons parallel vorbereitet, Inter-Quelle und Lizenzen werden lokal eingefroren.
 - 2026-10-09 14:11 codex: review; 21 lokale Quelldateien mit SHA-256 geprüft (Inter/Lucide samt Lizenzen), reine Graustufen. Textkontraste 16,31 / 7,25 / 4,80:1, Control-Rahmen 3,20:1. Prüfung: node assets/check-assets.mjs. Größen sind technische Video-Adaptionen; pixelnahe Shell-Abnahme folgt in T-004.
+- 2026-10-09 14:33 claude: abgenommen (0316feb). check-assets grün, nur eigene Lanes, Graustufen, Kontraste dokumentiert.
