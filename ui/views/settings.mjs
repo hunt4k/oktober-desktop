@@ -1,3 +1,8 @@
+/**
+ * Settings view (T-016): owner settings from window.oktober.settings
+ * (Settings in src/contract.md). Errors from settings.set are German and are
+ * shown next to the section they belong to; saving is locked while busy.
+ */
 import { el, button, showError } from '../dom.mjs';
 
 export function createSettingsView(api) {
@@ -18,9 +23,11 @@ export function createSettingsView(api) {
     const sections = [];
 
     // Hub and Projects paths section
+    const folderErrors = el('div', { class: 'section-error', role: 'alert', hidden: true });
     sections.push(
       el('div', { class: 'settings-section' },
         el('h3', { class: 'settings-label', text: 'Ordner' }),
+        folderErrors,
         el('div', { class: 'form-group' },
           el('label', { for: 'hubPath', text: 'Oktober-Ordner (Hub)' }),
           el('input', { id: 'hubPath', type: 'text', value: settings.hubPath || '', class: 'text-input' })),
@@ -114,12 +121,21 @@ export function createSettingsView(api) {
           el('label', { for: 'codex-subagent', text: 'Subagenten-Modell' }),
           codexSubagentInput,
           el('datalist', { id: 'codex-subagent-models' },
-            ['sonnet', 'haiku', 'opus', 'gpt-6.1-sol', 'gpt-6-astra', 'gpt-6-luna'].map(m => el('option', { value: m })))),
+            ['gpt-6.1-sol', 'gpt-6-astra', 'gpt-6-luna'].map(m => el('option', { value: m })))),
+        el('label', { class: 'checkbox-label' },
+          el('input', { id: 'codex-full-access', type: 'checkbox', checked: settings.agents.codex.fullAccess !== false }),
+          el('span', { text: 'Ohne Rückfragen arbeiten (Vollzugriff, keine Sandbox)' })),
         codexRestartDiv)
     );
 
     const successMessage = el('div', { class: 'success-message', hidden: true });
+    let saving = false;
     const saveButton = button('Speichern', async () => {
+      if (saving) return;
+      saving = true;
+      saveButton.disabled = true;
+      saveButton.setAttribute('aria-busy', 'true');
+      folderErrors.hidden = true;
       claudeErrors.hidden = true;
       codexErrors.hidden = true;
       successMessage.hidden = true;
@@ -134,6 +150,7 @@ export function createSettingsView(api) {
       const codexModel = form.querySelector('#codex-model').value;
       const codexEffort = form.querySelector('#codex-effort').value;
       const codexSubagent = form.querySelector('#codex-subagent').value;
+      const codexFullAccess = form.querySelector('#codex-full-access').checked;
 
       const patch = {
         hubPath,
@@ -141,7 +158,7 @@ export function createSettingsView(api) {
         autoStartAgents,
         agents: {
           claude: { model: claudeModel, effort: claudeEffort, subagentModel: claudeSubagent },
-          codex: { model: codexModel, effort: codexEffort, subagentModel: codexSubagent }
+          codex: { model: codexModel, effort: codexEffort, subagentModel: codexSubagent, fullAccess: codexFullAccess }
         }
       };
 
@@ -176,15 +193,17 @@ export function createSettingsView(api) {
         );
         codexRestartDiv.hidden = false;
       } catch (err) {
-        // Determine which section the error belongs to
+        // settings.mjs messages start with the field they concern.
         const errMsg = err?.message || String(err);
-        if (errMsg.includes('gpt-6') || errMsg.includes('Codex') || errMsg.includes('ultra')) {
-          codexErrors.textContent = errMsg;
-          codexErrors.hidden = false;
-        } else {
-          claudeErrors.textContent = errMsg;
-          claudeErrors.hidden = false;
-        }
+        const target = /^(Oktober-Ordner|Projektordner)/.test(errMsg) ? folderErrors
+          : /^Claude/.test(errMsg) ? claudeErrors
+          : /^(Codex|gpt-)/.test(errMsg) || errMsg.includes(codexModel) ? codexErrors
+          : errorMessage;
+        showError(errMsg ? new Error(errMsg) : err, target);
+      } finally {
+        saving = false;
+        saveButton.disabled = false;
+        saveButton.removeAttribute('aria-busy');
       }
     }, { className: 'primary-button' });
 
