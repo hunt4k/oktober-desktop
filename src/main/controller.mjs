@@ -18,7 +18,9 @@ import { isoLocal } from '../vendor/oktober-lib/bus.mjs';
 
 const OWNER_LINES_MAX = 200;
 const FILE_MAX = 1_000_000;
-const ENTER_DELAY_MS = 80;
+// Codex on Windows keeps Enter inside a paste burst for 120 ms. Leave room
+// for ConPTY delivery and the TUI's idle flush before submitting once.
+const ENTER_DELAY_MS = 300;
 export const PROJECT_FILES = {
   brief: 'PROJECT-BRIEF.md',
   masterPrompt: 'MASTER-PROMPT.md',
@@ -50,6 +52,8 @@ export function createController({ userDataDir, spawn, emit = () => {}, env = pr
   let opened = readJson(openedFile, {});
   let current = null; // { root, watcher, ownerLines, linesFile, state }
   let seq = 0;
+  let projectOperations = Promise.resolve();
+  let shuttingDown = false;
 
   sessions.on('data', (agent, chunk, cursor) => emit('sessions:data', agent, chunk, cursor));
   sessions.on('status', (s) => {
@@ -67,10 +71,19 @@ export function createController({ userDataDir, spawn, emit = () => {}, env = pr
     return buildLaunch(agent, { root: needProject().root, settings: settings.get(), env, ...(find ? { find } : {}) });
   }
 
-  async function openProject(path) {
+  function openProject(path) {
+    if (shuttingDown) return Promise.reject(new Error('Oktober wird beendet.'));
+    const operation = projectOperations.then(() => performOpenProject(path));
+    projectOperations = operation.catch(() => {});
+    return operation;
+  }
+
+  async function performOpenProject(path) {
+    if (shuttingDown) throw new Error('Oktober wird beendet.');
     const root = resolve(String(path || ''));
     if (!isProject(root)) throw new Error('Dieser Ordner ist kein Oktober-Projekt.');
     await sessions.stopAll();
+    if (shuttingDown) throw new Error('Oktober wird beendet.');
     if (current) {
       current.watcher.stop();
       current = null;
@@ -114,7 +127,7 @@ export function createController({ userDataDir, spawn, emit = () => {}, env = pr
         // Bracketed paste keeps a multi-line text as one prompt. Enter goes
         // separately and a moment later, so the TUI does not read it as part
         // of the paste.
-        sessions.write(agent, body.includes('\n') ? `\x1b[200~${body}\x1b[201~` : body);
+        sessions.write(agent, `\x1b[200~${body}\x1b[201~`);
         await new Promise((r) => setTimeout(r, ENTER_DELAY_MS));
         sessions.write(agent, '\r');
       } catch (err) {
@@ -162,6 +175,8 @@ export function createController({ userDataDir, spawn, emit = () => {}, env = pr
     projectFilePath: (name) => (name ? readProjectFile(name).path : needProject().root),
     summarize,
     async shutdown() {
+      shuttingDown = true;
+      await projectOperations;
       await sessions.stopAll();
       current?.watcher.stop();
       sessions.dispose();

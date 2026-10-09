@@ -62,6 +62,7 @@ const CSP = [
 let mainWindow = null;
 let controller = null;
 let quitting = false;
+let pendingProject = null;
 
 const send = (channel, ...args) => {
   if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send(channel, ...args);
@@ -143,7 +144,10 @@ function serveApp(request) {
 /** `Oktober.exe --project "<folder>"` (used by the hub's start.bat): the folder to open, or null. */
 export function projectArg(argv) {
   const i = argv.indexOf('--project');
-  const value = i >= 0 ? argv[i + 1] : argv.find((a) => a.startsWith('--project='))?.slice('--project='.length);
+  // Electron can insert its own --*-schemes switches between a switch and
+  // its value when forwarding a Windows second-instance command line.
+  const value = argv.find((a) => a.startsWith('--project='))?.slice('--project='.length)
+    ?? (i >= 0 ? argv.slice(i + 1).find(a => !a.startsWith('--')) : null);
   return value ? value.replace(/[\\/]+$/, '') : null;
 }
 
@@ -155,11 +159,11 @@ if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {
   app.on('second-instance', (_event, argv) => {
-    if (!mainWindow) return;
     const project = projectArg(argv);
+    if (!mainWindow || !controller) { if (project) pendingProject = project; return; }
     if (project && controller) {
       // Not an Oktober folder: the current project stays open; the state event updates the window otherwise.
-      controller.openProject(project).catch(() => {});
+      controller.openProject(project).catch(error => dialog.showErrorBox('Projekt konnte nicht geöffnet werden', error.message));
     }
     if (mainWindow.isMinimized()) mainWindow.restore();
     mainWindow.focus();
@@ -184,7 +188,7 @@ if (!app.requestSingleInstanceLock()) {
       }
     }
     // The renderer opens the most recent project on start; --project puts that folder first.
-    const project = projectArg(process.argv);
+    const project = pendingProject || projectArg(process.argv);
     if (project) {
       try {
         controller.settings.touchRecent(resolve(project));

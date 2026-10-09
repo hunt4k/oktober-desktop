@@ -93,6 +93,21 @@ test('isolated real IPC: both shells, routing, terminal, live task and approval'
     for (const name of ['oktober.config.json', 'AGENTS.md', 'CLAUDE.md', 'IDEE.md', '.oktober/goals.md']) expect(existsSync(join(created.project.path, name))).toBe(true);
     await expect(page.locator('[data-testid=status-claude]')).toHaveAttribute('data-state', 'stopped');
     expect((await page.evaluate(() => window.oktober.sessions.list())).every(s => s.pid === null)).toBe(true);
+    await page.getByRole('button', { name: 'Einstellungen', exact: true }).click();
+    await page.locator('#codex-model').fill('gpt-6-astra');
+    await page.locator('#codex-effort').selectOption('max');
+    await page.getByRole('button', { name: 'Speichern', exact: true }).click();
+    await expect(page.locator('.success-message')).toContainText('Gespeichert');
+    await page.getByRole('button', { name: 'Codex neu starten', exact: true }).click();
+    await expect.poll(async () => (await page.evaluate(() => window.oktober.sessions.list())).find(s => s.agent === 'codex')?.model).toBe('gpt-6-astra');
+    expect((await page.evaluate(() => window.oktober.sessions.list())).find(s => s.agent === 'codex').effort).toBe('max');
+    await page.evaluate(() => window.oktober.sessions.stop('codex'));
+    await app.close();
+    app = await _electron.launch({ executablePath: process.env.OKTOBER_TEST_EXE || electron, args: process.env.OKTOBER_TEST_EXE ? [] : ['.'], env, timeout: 30000 });
+    page = await app.firstWindow(); page.on('pageerror', error => errors.push(error.message));
+    await page.getByRole('button', { name: 'Einstellungen', exact: true }).click();
+    await expect(page.locator('#codex-model')).toHaveValue('gpt-6-astra');
+    await expect(page.locator('#codex-effort')).toHaveValue('max');
     expect(errors).toEqual([]);
   } finally {
     if (page && !page.isClosed()) await page.evaluate(async () => {

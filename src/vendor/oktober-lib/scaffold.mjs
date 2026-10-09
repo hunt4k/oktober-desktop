@@ -28,7 +28,7 @@ import { CONFIG_FILE, cliRoot, findRoot, hubPath, loadConfig } from './config.mj
 import { slugify } from './bus.mjs';
 
 /** Files and folders the hub owns in every project (OKTOBER.md §3). */
-export const HUB_FILES = ['CLAUDE.md', 'AGENTS.md', 'OKTOBER.md', 'start.bat', 'start-einfach.bat', 'einrichten.bat', 'start.sh', '.gitattributes'];
+export const HUB_FILES = ['CLAUDE.md', 'AGENTS.md', 'OKTOBER.md', 'start.bat', 'start-terminal.bat', 'start-einfach.bat', 'einrichten.bat', 'start.sh', '.gitattributes'];
 export const HUB_DIRS = ['.oktober/bin', '.claude', '.agents', '.codex'];
 export const BRAND_DIR = 'brand';
 const SETTINGS = '.claude/settings.json';

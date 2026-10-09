@@ -10,6 +10,7 @@ import { buildLaunch, KICKOFF } from '../src/core/agents.mjs';
 import { answerApproval } from '../src/core/approvals.mjs';
 import { SessionManager } from '../src/core/sessions.mjs';
 import { buildActivity, excerpt } from '../src/core/activity.mjs';
+import { createController } from '../src/main/controller.mjs';
 
 const tmp = () => mkdtempSync(join(tmpdir(), 'oktober-core-Ü '));
 const env = { USERPROFILE: 'C:\\nowhere', PATH: '' };
@@ -143,4 +144,33 @@ test('activity: TASK becomes handoff + incoming, STATUS stays with the sender, o
   assert.equal(out.claude[1].title, 'Auftrag an Codex übergeben');
   assert.deepEqual(out.codex.map((a) => a.kind), ['incoming', 'said']);
   assert.equal(excerpt('# Titel\n\nErster **Absatz**\nzweite Zeile\n\nZweiter'), 'Erster Absatz zweite Zeile');
+});
+
+test('controller serializes overlapping project switches and shutdown prevents late starts', async () => {
+  const owned = tmp(), ptys = [];
+  const roots = ['A', 'B', 'C'].map(name => join(owned, name));
+  for (const root of roots) {
+    mkdirSync(join(root, '.oktober'), { recursive: true });
+    writeFileSync(join(root, 'oktober.config.json'), JSON.stringify({ name: root, slug: 'probe' }));
+  }
+  const controller = createController({ userDataDir: join(owned, 'profile'), env, find: name => `C:\\bin\\${name}.exe`,
+    spawn: (_file, _args, options) => { const pty = new FakePty(); pty.cwd = options.cwd; ptys.push(pty); return pty; } });
+  controller.sessions.kill = async pid => { await new Promise(resolve => setTimeout(resolve, 5)); ptys.find(pty => pty.pid === pid)?.kill(); return true; };
+  try {
+    await controller.openProject(roots[0]);
+    await Promise.all([controller.openProject(roots[1]), controller.openProject(roots[2])]);
+    assert.equal(controller.currentRoot(), roots[2]);
+    assert.equal(ptys.length, 6);
+    assert.ok(ptys.slice(-2).every(pty => pty.cwd === roots[2]));
+    const opening = controller.openProject(roots[0]);
+    await new Promise(resolve => setImmediate(resolve));
+    const ending = controller.shutdown();
+    await assert.rejects(opening, /wird beendet/);
+    await ending;
+    assert.equal(ptys.length, 6);
+    assert.ok(controller.sessions.list().every(session => session.pid === null));
+    await assert.rejects(controller.openProject(roots[0]), /wird beendet/);
+  } finally {
+    await controller.shutdown(); rmSync(owned, { recursive: true, force: true });
+  }
 });
