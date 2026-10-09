@@ -20,7 +20,7 @@ const require = createRequire(import.meta.url);
 const HERE = dirname(fileURLToPath(import.meta.url));
 export const APP_ROOT = join(HERE, '..', '..');
 
-const BACKGROUND = '#0b0b0c';
+const BACKGROUND = '#0d0d0d';
 
 // Tests and a second profile can point the app at another settings folder.
 if (process.env.OKTOBER_USER_DATA) app.setPath('userData', process.env.OKTOBER_USER_DATA);

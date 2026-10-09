@@ -9,7 +9,7 @@
  *   are appended only past the snapshot cursor (no gap, no doubling).
  *   Replies xterm produces while replaying old output are not sent to the
  *   agent - they answer questions the agent asked long ago.
- * - Screen identity = project path + session start; a new project or a
+ * - Screen identity = project path + session start + PID; a new project or a
  *   restarted session replaces the screen.
  * - Typing only while the project is compatible and the session runs;
  *   otherwise a short German hint appears. Automatic terminal replies are
@@ -66,7 +66,7 @@ export function createTerminalView(agent, api) {
   let hint = null;
   let hintTimer = null;
   let visible = false;
-  let identity = null; // `${projectPath}|${startedAt}`
+  let identity = null; // `${projectPath}|${startedAt}|${pid}`
   let canType = false;
   let disposed = false;
   let restoring = null; // token of the running restore
@@ -198,7 +198,7 @@ export function createTerminalView(agent, api) {
     update(state) {
       if (!term) return;
       const session = state?.sessions?.find((s) => s.agent === agent);
-      const next = `${state?.project?.path ?? ''}|${session?.startedAt ?? ''}`;
+      const next = `${state?.project?.path ?? ''}|${session?.startedAt ?? ''}|${session?.pid ?? ''}`;
       canType = state?.protocol?.compatible !== false && ['starting', 'running'].includes(session?.state);
       if (next !== identity) {
         identity = next;

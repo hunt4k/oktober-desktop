@@ -14,36 +14,11 @@ export function openDialog(title, body, { actions = [] } = {}) {
   document.body.append(root); root.showModal(); return { root, close };
 }
 
-// Temporary contract-compatible approval entry; replaced by T-013 integration.
-export function showApprovalDialog(api, approvals, onChanged) {
-  const content = el('div', { class: 'approval-list' });
-  for (const record of approvals) {
-    const status = el('p', { class: 'approval-status', text: record.answer ? 'beantwortet – wartet auf Agent' : '' });
-    const card = el('section', { class: 'approval-card' }, el('h3', { text: record.title }),
-      el('div', { class: 'approval-body', text: record.body }), status);
-    if (record.answer) card.append(el('p', { text: record.answer }));
-    else if (['FREIGABE', 'FRAGE'].includes(record.type)) {
-      const input = el('textarea', { class: 'input', 'aria-label': `Antwort für ${record.title}`, rows: 4 });
-      const error = el('p', { role: 'alert', hidden: true }); let pending = false, saved = false;
-      const save = button('Antwort speichern', async () => {
-        if (pending || saved) return;
-        if (!input.value.trim()) { showError('Bitte eine Antwort eingeben.', error); input.focus(); return; }
-        pending = true; save.disabled = input.disabled = true;
-        try { await api.approvals.answer(record.id, input.value.trim()); saved = true; status.textContent = 'beantwortet – wartet auf Agent'; await onChanged?.(); }
-        catch (failure) { showError(failure, error); }
-        finally { pending = false; save.disabled = input.disabled = saved; }
-      }, { className: 'button' }); card.append(input, error, save);
-    }
-    content.append(card);
-  }
-  return openDialog('Freigaben und Nachrichten', content);
-}
-
 export function showProjectDialog(api, onOpen) {
   const projectList = el('div', { class: 'project-list', text: 'Projekte werden geladen …' });
   const error = el('p', { class: 'inline-error', role: 'alert', hidden: true });
   const name = el('input', { class: 'input', id: `project-name-${++sequence}`, required: true, autocomplete: 'off' });
-  const idea = el('textarea', { class: 'input', id: `project-idea-${sequence}`, rows: 4 });
+  const idea = el('textarea', { class: 'input', id: `project-idea-${sequence}`, rows: 4, required: true });
   const submit = el('button', { class: 'button', type: 'submit', text: 'Projekt erstellen' });
   const form = el('form', { class: 'project-create' }, el('h3', { text: 'Neues Projekt' }),
     el('label', { for: name.id, text: 'Projektname' }), name, el('label', { for: idea.id, text: 'Idee' }), idea, error, submit);
@@ -60,7 +35,7 @@ export function showProjectDialog(api, onOpen) {
     if (!dialog.root.isConnected) return;
     projectList.replaceChildren(...projects.map(project => {
       const node = button('', () => open(project.path), { className: 'button project-card' });
-      node.replaceChildren(el('strong', { text: project.name }), el('span', { class: 'project-path', text: project.path })); controls.push(node); return node;
+      node.replaceChildren(el('strong', { text: `${project.name}${project.isHub ? ' · Hub' : ''}` }), el('span', { class: 'project-path', text: project.path }), project.goalTitle ? el('small', { text: project.goalTitle }) : null); controls.push(node); return node;
     }));
     if (!projects.length) projectList.textContent = 'Noch keine Projekte.';
   }).catch(failure => { if (dialog.root.isConnected) { projectList.textContent = ''; showError(failure, error); } });

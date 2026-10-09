@@ -1,5 +1,6 @@
 import { el, icon, button, showError } from './dom.mjs';
 import { createAgentPanel } from './components/agent-panel.mjs';
+import { createTerminalView } from './components/terminal-view.mjs';
 import { createComposer } from './components/composer.mjs';
 import { openDialog, showProjectDialog } from './dialogs.mjs';
 import { createApprovalDialog } from './components/approval-dialog.mjs';
@@ -7,6 +8,7 @@ import { createTasksView } from './views/tasks.mjs';
 import { createFilesView } from './views/files.mjs';
 import { createOverviewView } from './views/overview.mjs';
 import { createSettingsView } from './views/settings.mjs';
+import { enter, swap } from '../motion/ui/motion.mjs';
 
 const params = new URLSearchParams(location.search);
 const useMock = params.has('mock') || !window.oktober?.projects;
@@ -14,12 +16,13 @@ const api = useMock ? (await import('./mock-api.mjs')).createMockApi({
   scenario: params.get('scenario') || params.get('scene') || 'default', previewAfterMs: params.has('static') ? 0 : 4000,
 }) : window.oktober;
 let state = null;
-let view = 'overview';
+let view = 'conversations';
 let recent = [];
 let settings = null;
 let toolIssue = null;
 let opening = false;
 const mountedViews = new Map();
+let firstState = true, approvalSignature = '', progressSignature = '';
 const cleanup = [];
 const banner = el('div', { class: 'error-banner', role: 'alert', hidden: true });
 const notify = error => showError(error, banner);
@@ -47,6 +50,7 @@ function changeView(next) {
     if (id === view) node.setAttribute('aria-current', 'page'); else node.removeAttribute('aria-current');
   }
   renderView();
+  if (viewHost.isConnected && !viewHost.hidden) void enter(viewHost, { kind: 'view' });
 }
 const navigation = el('nav', { class: 'sidebar-nav', 'aria-label': 'Hauptnavigation' },
   navItems.map(([id, label, name]) => {
@@ -91,22 +95,34 @@ const approvalLabel = el('span', { class: 'stat-label', text: 'DESIGNVORSCHAU' }
 const approvalCard = el('button', { type: 'button', class: 'stat-card approval-summary', onclick: () => approvalDialog.open() },
   approvalLabel, approvalTitle, approvalDetail, icon('arrow-right', 16));
 const summary = el('section', { class: 'summary-grid', 'aria-label': 'Projektstatus' },
-  el('button', { type: 'button', class: 'stat-card goal-summary', onclick: () => changeView('goals'), 'aria-label': 'Ziele und Entscheidungen ansehen' }, el('span', { class: 'stat-label', text: 'AKTUELLES ZIEL' }), goalTitle, goalDetail),
+  el('button', { type: 'button', class: 'stat-card goal-summary', onclick: () => changeView('overview'), 'aria-label': 'Ziele und Entscheidungen ansehen' }, el('span', { class: 'stat-label', text: 'AKTUELLES ZIEL' }), goalTitle, goalDetail),
   el('article', { class: 'stat-card' }, el('span', { class: 'stat-label', text: 'FORTSCHRITT' }), progressValue, progressTrack), approvalCard);
 
 const panels = ['claude', 'codex'].map(agent => createAgentPanel(agent, {
+  previewArtwork: useMock,
+  showTrustHint: !useMock || ['trust-prompt', 'early-exit'].includes(params.get('scenario')),
   onSessionAction: safely(async (id, session) => {
     if (['running', 'starting'].includes(session?.state)) await api.sessions.stop(id); else await api.sessions.start(id);
     await refresh();
   }),
-  onResult: item => openDialog(item.title, el('div', {}, el('p', { text: item.text }), el('p', { class: 'muted', text: item.task ? `${item.task} · Ergebnis zur Prüfung` : 'Ergebnis zur Prüfung' }))),
+  onResult: item => {
+    const approval = state?.approvals?.find(record => record.from === item.agent && !record.answer);
+    if (approval) approvalDialog.open(approval.id); else changeView('files');
+  },
 }));
 const agentGrid = el('main', { class: 'agent-grid', 'aria-label': 'Agenten-Arbeitsbereich' }, panels.map(panel => panel.root));
-const viewHost = el('main', { class: 'view-panel', hidden: true, 'aria-live': 'polite' });
+const terminals = panels.map((panel, index) => {
+  const terminal = createTerminalView(index === 0 ? 'claude' : 'codex', api);
+  terminal.attach(panel.terminal);
+  panel.root.addEventListener('terminalvisibility', event => terminal.setVisible(event.detail.visible));
+  cleanup.push(() => terminal.dispose()); return terminal;
+});
+const viewHost = el('main', { class: 'view-panel', hidden: true });
 const composer = createComposer(api);
 const workspace = el('div', { class: 'workspace' }, header, banner, summary, agentGrid, viewHost, composer.root,
   useMock ? el('div', { class: 'mock-label', text: 'Designvorschau · Beispieldaten' }) : null);
 document.getElementById('app').replaceChildren(el('div', { class: 'app-shell' }, sidebar, workspace));
+void enter(workspace, { kind: 'start' });
 
 function renderRecent() {
   const paths = settings?.recent || [];
@@ -124,7 +140,8 @@ function applyState(next) {
   goalDetail.textContent = state?.currentGoal?.success || 'Wähle ein Projekt, um mit Claude und Codex zu starten.';
   const done = state?.progress?.done || 0;
   const total = state?.progress?.total || 0;
-  progressValue.replaceChildren(el('span', { text: done }), el('small', { text: ` / ${total} Aufgaben` }));
+  const progressKey = `${done}:${total}`;
+  if (progressKey !== progressSignature) { void swap(progressValue, () => progressValue.replaceChildren(el('span', { text: done }), el('small', { text: ` / ${total} Aufgaben` })), { first: firstState }); progressSignature = progressKey; }
   progressFill.style.width = `${total ? Math.min(100, 100 * done / total) : 0}%`;
   progressTrack.setAttribute('aria-valuenow', String(done));
   progressTrack.setAttribute('aria-valuemin', '0');
@@ -132,53 +149,42 @@ function applyState(next) {
   const approvals = state?.approvals || [];
   const pending = approvals.filter(item => item.type !== 'INFO' && !item.answer).length;
   approvalLabel.textContent = approvals.length ? 'FREIGABEN' : 'DESIGNVORSCHAU';
-  approvalTitle.textContent = pending ? `${pending} ${pending === 1 ? 'Freigabe' : 'Freigaben'}` : approvals.some(item => item.answer) ? 'Antwort übermittelt' : 'Noch kein Entwurf';
-  approvalDetail.textContent = pending ? 'Bereit für deine Prüfung' : approvals.some(item => item.answer) ? 'Wartet auf Agent' : 'Hier erscheinen Ergebnisse';
+  const approvalKey = JSON.stringify(approvals.map(item => [item.id, item.answer]));
+  if (approvalKey !== approvalSignature) {
+    void swap(approvalTitle, () => { approvalTitle.textContent = pending ? `${pending} ${pending === 1 ? 'Freigabe' : 'Freigaben'}` : approvals.some(item => item.answer) ? 'Antwort übermittelt' : approvals.length ? 'Information' : 'In Arbeit'; }, { first: firstState });
+    void swap(approvalDetail, () => { approvalDetail.textContent = pending ? 'Bereit für deine Prüfung' : approvals.some(item => item.answer) ? 'Wartet auf Agent' : approvals.length ? 'Nachricht ansehen' : 'Designrichtung wird vorbereitet'; }, { first: firstState });
+    approvalSignature = approvalKey;
+  }
   approvalCard.disabled = !approvals.length;
   approvalDialog.update(state);
   agentsCount.textContent = `${state?.sessions?.filter(s => s.state === 'running').length || 0} Agenten aktiv`;
   connection.classList.toggle('disconnected', !state);
   navButtons.get('tasks').lastChild.textContent = String(state?.tasks?.filter(task => task.status !== 'done').length || 0);
   navButtons.get('conversations').lastChild.textContent = String(state?.unread?.human || 0);
-  for (const panel of panels) panel.update(state);
+  panels.forEach((panel, index) => { panel.update(state); terminals[index].update(state); });
   composer.setEnabled(Boolean(state && state.protocol?.compatible !== false));
   if (state?.error) notify(state.error);
   else if (state?.protocol?.compatible === false) notify('Dieses Projekt nutzt eine nicht unterstützte Protokollversion. Es wird nur zum Lesen geöffnet.');
   else if (toolIssue) notify(toolIssue);
   else { banner.textContent = ''; banner.hidden = true; }
   renderView();
+  progressTrack.classList.add('is-live'); firstState = false;
 }
 async function refresh() { applyState(await api.projects.current()); }
 
 function renderView() {
-  const isAgentView = view === 'overview' || view === 'conversations';
+  const isAgentView = view === 'conversations';
+  summary.hidden = !isAgentView;
+  composer.root.hidden = !isAgentView;
   agentGrid.hidden = !isAgentView;
   viewHost.hidden = isAgentView;
   if (isAgentView) return;
-  const factories = { tasks: createTasksView, files: createFilesView, goals: createOverviewView, settings: createSettingsView };
+  const factories = { tasks: createTasksView, files: createFilesView, overview: createOverviewView, settings: createSettingsView };
   if (factories[view]) {
     let module = mountedViews.get(view);
     if (!module) { module = factories[view](api); mountedViews.set(view, module); }
     if (viewHost.firstChild !== module.root) viewHost.replaceChildren(module.root);
     module.update(state); return;
-  }
-  if (view === 'tasks') {
-    const labels = { todo: 'Offen', doing: 'In Arbeit', review: 'Zur Prüfung', blocked: 'Blockiert', done: 'Erledigt', proposed: 'Vorgeschlagen' };
-    viewHost.replaceChildren(el('h2', { text: 'Aufgaben' }), el('div', { class: 'task-columns' }, Object.entries(labels).map(([status, label]) => {
-      const tasks = state?.tasks?.filter(task => task.status === status) || [];
-      return el('section', { class: 'task-column' }, el('h3', { text: `${label} · ${tasks.length}` }), tasks.map(task => el('article', { class: 'task-card' },
-        el('small', { text: task.id }), el('strong', { text: task.title }), el('p', { class: 'muted', text: `${task.owner === 'claude' ? 'Claude' : 'Codex'} · ${task.priority}` }))));
-    })));
-  } else if (view === 'files') {
-    const text = el('pre', { class: 'file-text', text: 'Wähle eine Datei.' });
-    const choices = [['brief', 'Projektbrief'], ['masterPrompt', 'Master-Prompt'], ['goals', 'Ziele'], ['decisions', 'Entscheidungen'], ['board', 'Board'], ['idea', 'Idee']];
-    viewHost.replaceChildren(el('h2', { text: 'Dateien' }), el('div', { class: 'file-choices' }, choices.map(([name, label]) => button(label, safely(async () => { text.textContent = (await api.files.read(name)).text; }), { className: 'button' }))), text);
-  } else if (view === 'settings') {
-    viewHost.replaceChildren(el('h2', { text: 'Einstellungen' }), el('p', { class: 'muted', text: 'Deine Modelle und Ordner gelten für den nächsten Agentenstart.' }),
-      el('div', { class: 'settings-summary' }, ['claude', 'codex'].map(agent => el('article', { class: 'task-card' },
-        el('h3', { text: agent === 'claude' ? 'Claude · Boss' : 'Codex · Manager' }), el('p', { text: `${settings?.agents?.[agent]?.model || '—'} · ${settings?.agents?.[agent]?.effort || '—'}` }))),
-      el('p', { class: 'muted', text: `Projektordner: ${settings?.projectsPath || 'Noch nicht gewählt'}` }),
-      el('p', { class: 'muted', text: `Oktober-Ordner: ${settings?.hubPath || 'Noch nicht gewählt'}` })));
   }
 }
 
@@ -214,7 +220,7 @@ const onKey = event => {
 };
 document.addEventListener('keydown', onKey);
 window.addEventListener('beforeunload', () => { cleanup.forEach(unsubscribe => unsubscribe()); composer.destroy(); document.removeEventListener('keydown', onKey); });
-changeView('overview');
+changeView('conversations');
 
 const initial = await Promise.allSettled([api.projects.current(), api.projects.list(), api.settings.get(), api.tools.check()]);
 if (initial[0].status === 'fulfilled') applyState(initial[0].value); else notify(initial[0].reason);
@@ -225,8 +231,8 @@ if (initial[3].status === 'fulfilled' && !initial[3].value.ok) {
   toolIssue = `Es fehlen Werkzeuge: ${missing}. Bitte ${initial[3].value.einrichtenPath || 'einrichten.bat'} ausführen.`;
   notify(toolIssue);
 } else if (initial[3].status === 'rejected') notify(initial[3].reason);
-if (!state && !useMock) {
+if (!state) {
   const last = settings?.recent?.find(path => recent.some(project => project.path === path));
-  if (last && !toolIssue) await safely(() => openProject(last))();
+  if (!useMock && last && !toolIssue) await safely(() => openProject(last))();
   if (!state) projectPicker();
 }

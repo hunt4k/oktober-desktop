@@ -59,6 +59,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .progress-track > span { display:block; height:100%; max-width:100%; background:var(--okt-color-progress); }
 .approval-summary { position:relative; color:var(--okt-color-text); text-align:left; font:inherit; }
 .approval-summary .icon { position:absolute; right:16px; bottom:16px; }
+.approval-summary:disabled { opacity:1; }
 .agent-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; flex:1 1 0; min-height:0; }
 .agent-panel { position:relative; display:flex; flex-direction:column; min-width:0; min-height:0; overflow:hidden; background:var(--okt-color-surface); border:1px solid var(--okt-color-border); border-radius:12px; }
 .agent-heading { display:flex; align-items:center; gap:12px; min-height:76px; flex:none; padding:16px 24px; border-bottom:1px solid var(--okt-color-border); }
@@ -94,9 +95,13 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .agent-footer > span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .agent-footer .text-button { min-height:36px; padding:4px; font-size:inherit; }
 .terminal-host { flex:1 1 0; min-height:0; overflow:hidden; padding:12px; background:var(--okt-color-canvas); }
+.startup-hint { display:flex; align-items:center; gap:12px; flex:none; padding:12px 16px; border-bottom:1px solid var(--okt-color-border); color:var(--okt-color-text-secondary); font-size:12px; }
+.startup-hint > span { flex:1; }
+.startup-hint .text-button { flex:none; padding:4px 8px; }
 .terminal-placeholder { display:grid; place-items:center; min-height:100%; color:var(--okt-color-text-muted); font-family:var(--okt-font-mono); }
 .review-card { display:flex; align-items:center; gap:16px; margin-top:24px; padding:12px; border:1px solid var(--okt-color-border-control); border-radius:12px; background:var(--okt-color-surface-elevated); }
 .review-details { min-width:0; }
+.result-glyph { display:grid; place-items:center; width:48px; height:48px; flex:none; border:1px solid var(--okt-color-border-control); border-radius:12px; }
 .review-details h3 { margin:4px 0; font-size:18px; }
 .preview-art { display:grid; grid-template-columns:22% 1fr; gap:5px; width:150px; height:88px; flex:none; padding:5px; border:1px solid var(--okt-color-border-control); border-radius:6px; background:var(--okt-color-canvas); }
 .preview-sidebar { display:grid; align-content:start; gap:5px; padding:4px; background:var(--okt-color-surface-hover); }

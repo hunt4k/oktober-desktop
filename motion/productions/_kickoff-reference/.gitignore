@@ -1,0 +1,4 @@
+# Derived inspection frames and metadata; the owner's MP4 is the source.
+*.png
+*.jpg
+*.json

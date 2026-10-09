@@ -119,9 +119,18 @@ const BANNER = {
 /** Mock-only deterministic fixtures; none of these options change the IPC API. */
 export function createMockApi({ previewAfterMs = 4000, now = () => new Date(), scenario = 'default' } = {}) {
   let state = sampleState();
-  const scenarios = ['default', 'preview', 'empty', 'missing-tools', 'read-error', 'stopped', 'partial-send', 'unsupported-protocol'];
+  const scenarios = ['default', 'preview', 'long-feed', 'unsafe', 'no-project', 'empty', 'missing-tools', 'read-error', 'stopped', 'partial-send', 'unsupported-protocol', 'trust-prompt', 'early-exit'];
   if (!scenarios.includes(scenario)) throw new Error('Unbekannter Mock-Zustand.');
-  if (scenario === 'preview') applyPreview(state);
+  if (['preview', 'unsafe'].includes(scenario)) applyPreview(state);
+  if (scenario === 'unsafe') state.approvals[0].body += '\n\n<img src=x onerror=alert(1)>\n[Unsafe](javascript:alert(1))';
+  let opened = scenario !== 'no-project';
+  if (['trust-prompt', 'early-exit'].includes(scenario)) {
+    for (const session of state.sessions) Object.assign(session, { busy: false, startedAt: now().toISOString() });
+    if (scenario === 'early-exit') Object.assign(state.sessions[0], { state: 'exited', exitCode: 0, pid: null });
+  }
+  if (scenario === 'long-feed') for (const agent of AGENTS) state.activity[agent] = Array.from({ length: 80 }, (_, i) => ({
+    id: `${agent}-history-${i}`, at: at('10:24'), agent, kind: 'said', title: `Verlauf ${i + 1}`, text: 'Ein längerer Bericht mit Umlauten: Übergabe geprüft, Ergebnis dokumentiert.',
+  }));
   if (scenario === 'empty') {
     Object.assign(state, { goals: [], currentGoal: null, tasks: [], approvals: [], decisions: [],
       activity: { claude: [], codex: [] }, progress: { done: 0, total: 0 } });
@@ -141,11 +150,19 @@ export function createMockApi({ previewAfterMs = 4000, now = () => new Date(), s
     autoStartAgents: true,
     agents: {
       claude: { model: 'opus', effort: 'max', subagentModel: 'sonnet' },
-      codex: { model: 'gpt-6.1-sol', effort: 'ultra', subagentModel: '' },
+      codex: { model: 'gpt-6.1-sol', effort: 'ultra', subagentModel: '', fullAccess: true },
     },
     recent: [state.project.path, 'C:\\Users\\HFL\\Desktop\\Oktober-Projekte\\probelauf'],
   };
+  if (!opened) settings.recent = [];
+  const projectList = [
+    { path: state.project.path, name: 'Oktober Desktop', slug: 'oktober-desktop', isHub: false, lastOpened: at('10:20'), goalTitle: 'Oktober als Desktop-App' },
+    { path: 'C:\\Users\\HFL\\Desktop\\Oktober-Projekte\\probelauf', name: 'Probelauf', slug: 'probelauf', isHub: false, lastOpened: '2026-10-07T11:40:00+02:00', goalTitle: null },
+    { path: 'C:\\Users\\HFL\\Desktop\\oktober', name: 'Oktober', slug: 'oktober', isHub: true, lastOpened: null, goalTitle: null },
+  ];
   const buffers = { claude: BANNER.claude, codex: BANNER.codex };
+  const cursors = { claude: buffers.claude.length, codex: buffers.codex.length };
+  let nextPid = 4244;
   const listeners = { state: new Set(), data: new Set(), status: new Set(), maximized: new Set() };
   let maximized = false;
   let seq = 0;
@@ -161,7 +178,8 @@ export function createMockApi({ previewAfterMs = 4000, now = () => new Date(), s
   };
   const output = (agent, chunk) => {
     buffers[agent] = (buffers[agent] + chunk).slice(-200_000);
-    emit('data', agent, chunk);
+    cursors[agent] += chunk.length;
+    emit('data', agent, chunk, cursors[agent]);
   };
   const needAgent = (agent) => {
     if (!AGENTS.includes(agent)) throw new Error(`Unbekannter Agent „${agent}“.`);
@@ -197,36 +215,48 @@ export function createMockApi({ previewAfterMs = 4000, now = () => new Date(), s
     settings: {
       get: async () => clone(settings),
       set: async (patch) => {
-        const next = { ...settings, ...clone(patch) };
-        for (const [agent, options] of Object.entries(next.agents)) {
-          const models = agent === 'claude' ? ['opus', 'sonnet', 'haiku'] : ['gpt-6.1-sol', 'gpt-6-astra', 'gpt-6-luna'];
-          if (!models.includes(options.model)) throw new Error('Dieses Modell wird nicht unterstützt.');
-          const efforts = ['low', 'medium', 'high', 'xhigh', 'max'];
-          if (agent === 'codex' && options.model !== 'gpt-6-luna') efforts.push('ultra');
-          if (!efforts.includes(options.effort)) throw new Error('Dieser Aufwand wird für das gewählte Modell nicht unterstützt.');
+        const next = { ...settings };
+        for (const [key, value] of Object.entries(patch)) {
+          if (!(key in settings)) throw new Error(`Unbekannte Einstellung „${key}“.`);
+          if (key === 'agents') next.agents = { claude: { ...settings.agents.claude, ...value?.claude }, codex: { ...settings.agents.codex, ...value?.codex } };
+          else next[key] = clone(value);
         }
+        for (const key of ['hubPath', 'projectsPath']) if (next[key] !== null && (typeof next[key] !== 'string' || !/^(?:[A-Za-z]:[\\/]|\\\\)/.test(next[key]))) {
+          throw new Error(`${key === 'hubPath' ? 'Oktober-Ordner' : 'Projektordner'}: bitte einen vollständigen Pfad angeben.`);
+        }
+        if (typeof next.autoStartAgents !== 'boolean') throw new Error('autoStartAgents muss ja oder nein sein.');
+        for (const [agent, options] of Object.entries(next.agents)) {
+          for (const [field, value] of Object.entries({ model: options.model, subagentModel: options.subagentModel })) {
+            if ((field === 'subagentModel' && value === '') || (typeof value === 'string' && /^[A-Za-z0-9][A-Za-z0-9_.:\[\]-]{0,79}$/.test(value))) continue;
+            throw new Error(`${agent === 'claude' ? 'Claude' : 'Codex'}-Modell: „${value}“ ist kein gültiger Modellname.`);
+          }
+          const efforts = ['low', 'medium', 'high', 'xhigh', 'max'];
+          if (agent === 'codex') efforts.push('ultra');
+          if (!efforts.includes(options.effort)) throw new Error(`${agent === 'codex' ? 'Codex' : 'Claude'} kennt den Aufwand „${options.effort}“ nicht.`);
+          if (agent === 'codex' && options.model === 'gpt-6-luna' && options.effort === 'ultra') throw new Error('gpt-6-luna unterstützt den Aufwand „ultra“ nicht (möglich: max).');
+        }
+        if (typeof next.agents.codex.fullAccess !== 'boolean') throw new Error('Codex-Vollzugriff muss ja oder nein sein.');
+        if (!Array.isArray(next.recent) || next.recent.some(path => typeof path !== 'string')) throw new Error('Liste der letzten Projekte ist ungültig.');
+        next.recent = [...new Set(next.recent)].slice(0, 8);
         settings = next;
         return clone(settings);
       },
     },
     projects: {
-      list: async () => [
-        ...clone(createdProjects),
-        { path: state.project.path, name: 'Oktober Desktop', slug: 'oktober-desktop', isHub: false, lastOpened: at('10:20'), goalTitle: 'Oktober als Desktop-App' },
-        { path: 'C:\\Users\\HFL\\Desktop\\Oktober-Projekte\\probelauf', name: 'Probelauf', slug: 'probelauf', isHub: false, lastOpened: `2026-10-07T11:40:00+02:00`, goalTitle: null },
-        { path: 'C:\\Users\\HFL\\Desktop\\oktober', name: 'Oktober', slug: 'oktober', isHub: true, lastOpened: null, goalTitle: null },
-      ],
+      list: async () => clone([...createdProjects, ...projectList]),
       open: async (path) => {
         const selected = (await api.projects.list()).find(project => project.path === path);
         if (!selected) throw new Error('Dieses Projekt wurde nicht gefunden.');
+        opened = true;
         Object.assign(state.project, { path: selected.path, name: selected.name, slug: selected.slug });
         settings.recent = [path, ...settings.recent.filter(item => item !== path)].slice(0, 8);
         pushState();
         return clone(state);
       },
-      current: async () => clone(state),
-      create: async ({ name }) => {
+      current: async () => opened ? clone(state) : null,
+      create: async ({ name, idea }) => {
         if (!name || !String(name).trim()) throw new Error('Bitte gib dem Projekt einen Namen.');
+        if (!String(idea ?? '').trim()) throw new Error('Bitte beschreib die Idee in einem Satz.');
         const slug = String(name).trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
         if (!slug) throw new Error('Bitte verwende für den Projektnamen auch Buchstaben oder Zahlen.');
         const project = { path: `${settings.projectsPath}\\${slug}`, name: String(name).trim(), slug, isHub: false, lastOpened: null, goalTitle: null };
@@ -241,7 +271,9 @@ export function createMockApi({ previewAfterMs = 4000, now = () => new Date(), s
       start: async (agent) => {
         const s = needAgent(agent);
         if (s.state === 'missing') throw new Error(s.error);
-        Object.assign(s, { state: 'running', pid: agent === 'claude' ? 4242 : 4243, startedAt: now().toISOString(), exitCode: null, error: null });
+        Object.assign(s, { state: 'running', pid: nextPid++, startedAt: now().toISOString(), exitCode: null, error: null });
+        buffers[agent] = BANNER[agent];
+        cursors[agent] = buffers[agent].length;
         emit('status', clone(s));
         pushState();
         return clone(s);
@@ -270,6 +302,7 @@ export function createMockApi({ previewAfterMs = 4000, now = () => new Date(), s
         needAgent(agent);
         return buffers[agent];
       },
+      snapshot: async (agent) => ({ data: buffers[agent], cursor: cursors[agent], startedAt: needAgent(agent).startedAt }),
       onData: on('data'),
       onStatus: on('status'),
     },

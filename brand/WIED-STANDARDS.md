@@ -1,11 +1,21 @@
 # WIED Standards
 
-Owner: Codex. Source of truth for WIED visuals. Updated 2026-10-07 from
-`brand/Styleguide WIED & am (2).pdf`, page 1, visually inspected in full.
-Owner instruction “follow Styleguide” is D-018; motion approval is D-017.
-Colors, font families and motion are approved. Remaining gaps concern usage
-rules, type sizes, imagery and tone, listed together in the owner inbox.
+Owner: Codex. Source of truth for WIED visuals. Provenance clarified 2026-10-09.
+The approved baseline was inherited from `C:/Users/HFL/Desktop/oktober` (the Hub)
+and its `brand/Styleguide WIED & am (2).pdf`, page 1, visually inspected in full
+on 2026-10-07. A matching source PDF is present in this project's `brand/`.
+Owner instruction “follow Styleguide” is inherited Hub D-018; motion approval
+is inherited Hub D-017. Colors, font families and motion remain approved.
 Page 2 belongs to **audiomanufaktur** and supplies no WIED tokens.
+
+Local project D-005: the app uses pure black/white and Inter. The WIED palette,
+typography, logo and tone govern WIED material. The app reuses the timing and
+easing tokens in §6; its visual direction follows local D-005.
+
+Remaining WIED gaps concern usage rules, type sizes, imagery and tone. Their
+consolidated checklist is in the Hub's
+`.oktober/inbox/to-human/20261007-085334-codex-FRAGE-offene-wied-detailangaben-kein-arbeitsst.md`.
+These gaps apply to future WIED material and do not block app implementation.
 
 ## 1. Colors
 
@@ -13,8 +23,8 @@ Page 2 belongs to **audiomanufaktur** and supplies no WIED tokens.
 |---|---|---|
 | Primary `--wied-color-primary` | `#A31926` | Styleguide p.1 WIED ROT, RGB 163/25/38; CMYK 24/100/84/20 |
 | Secondary/accent `--wied-color-accent` | `#CF8B7F` | Styleguide p.1 WIED ROSE, RGB 207/139/127; CMYK 12/50/42/10 |
-| Text `--wied-color-text` | `#000000` | D-018: derived from logo black CMYK 0/0/0/100 |
-| Background `--wied-color-background` | `#FFFFFF` | D-018: white surface derived from source material |
+| Text `--wied-color-text` | `#000000` | Inherited Hub D-018: derived from logo black CMYK 0/0/0/100 |
+| Background `--wied-color-background` | `#FFFFFF` | Inherited Hub D-018: white surface derived from source material |
 
 TODO(user): success, warning and error colors (or confirm text/icons without
 separate status colors). Never infer these from the palette.
@@ -30,18 +40,19 @@ Measured ratios: red/white **7.71:1**, white/red **7.71:1**, black/rose
 
 | Use | Family | Weights | Fallback | Source |
 |---|---|---|---|---|
-| Logo name/headline | Times New Roman | normal/bold as installed | Times, serif | Styleguide p.1 “Logo Name”; headline assignment D-018/T-016 |
-| Body/captions/UI | Source Sans 3 | Regular 400, Italic 400, Semibold 600, Bold 700 | system-ui, sans-serif | Styleguide p.1 Source Sans Pro; Source Sans 3 substitution D-018 |
+| Logo name/headline | Times New Roman | normal/bold as installed | Times, serif | Styleguide p.1 “Logo Name”; headline assignment inherited Hub D-018/T-016 |
+| Body/captions/UI | Source Sans 3 | Regular 400, Italic 400, Semibold 600, Bold 700 | system-ui, sans-serif | Styleguide p.1 Source Sans Pro; Source Sans 3 substitution inherited Hub D-018 |
 
 CSS: `--wied-font-heading: "Times New Roman", Times, serif` and
 `--wied-font-body: "Source Sans 3", system-ui, sans-serif`.
 Four local OpenType files and OFL-1.1 text are in `brand/assets/fonts/`, with
 revision and SHA-256 hashes in `source.json`. Source: Adobe's official
 https://github.com/adobe-fonts/source-sans repository, revision
-`87b37a2daaed80fcb8e8ccb0085c4d72ddade12e`. OFL-1.1 is allowed by
-`oktober.config.json → motion.fontLicenses` (D-018). Times New Roman resolves
-from the OS; no proprietary font file is redistributed. Missing Times New Roman
-falls back to Times/serif and must be disclosed.
+`87b37a2daaed80fcb8e8ccb0085c4d72ddade12e`. The Hub's OFL-1.1 font exception
+is inherited (Hub D-018 and Hub `oktober.config.json → motion.fontLicenses`).
+Local D-008 permits OFL-1.1 fonts; local D-012 records the matching configuration
+exception. Times New Roman resolves from the OS; no proprietary font file is
+redistributed. Missing Times New Roman falls back to Times/serif and must be disclosed.
 
 TODO(user): type scale, line heights, heading weights and minimum text sizes.
 Preview sizes remain technical layout choices, labeled as such.
@@ -56,8 +67,10 @@ color/black on white and white on red/black: use corresponding original assets
 when supplied, do not recreate those variants from the current files.
 
 A4 logo reference width: **4 cm**, Styleguide p.1 “A4: Logo 4cm”. This is a
-print reference, not a universal web minimum. The full black PDF page has an
-unchanged raster for internal motion previews; it is not a new lockup or an
+print reference, not a universal web minimum. The Hub starter contains an
+unchanged raster of the full black PDF page at
+`motion/productions/_starter/assets/wied-logo-schwarz.png` for internal motion
+previews. That raster exists only in the Hub; it is not a new lockup or an
 approved transparent web asset.
 
 TODO(user): transparent SVG/PNG variants, clear space, digital minimum size,
@@ -76,13 +89,14 @@ asset usage rules. The building photo on p.1 is a reference, not an export asset
 
 ## 5. Tone of voice
 
-TODO(user): du or Sie; preferred wording and prohibited terms. The starter
-uses only the supplied claim. UI demo copy is an internal technical sample.
+TODO(user): du or Sie; preferred wording and prohibited terms. The Hub starter
+uses only the supplied claim. Hub UI demo copy is an internal technical sample.
 
 ## 6. Motion tokens
 
-Approved by the owner in D-017 (2026-10-07), following Claude's
-`motion/concepts/MOTION-PRINCIPLES.md` §§2–4 and D-010.
+Inherited owner approval: Hub D-017 (2026-10-07), following Claude's Hub
+`motion/concepts/MOTION-PRINCIPLES.md` §§2–4 and Hub D-010. That principles file
+currently exists only in the Hub.
 
 | Token | Value | Use |
 |---|---|---|
@@ -104,10 +118,15 @@ or fades at most 160ms, without translation or scale.
 
 | Format | Size | Source |
 |---|---|---|
-| Social vertical | 1080×1920 (9:16) | MASTER-PROMPT step 7 |
-| Social square | 1080×1080 (1:1) | MASTER-PROMPT step 7 |
-| Explainer | 1920×1080 (16:9) | MASTER-PROMPT step 7 |
+| Social vertical | 1080×1920 (9:16) | Inherited Hub MASTER-PROMPT step 7 |
+| Social square | 1080×1080 (1:1) | Inherited Hub MASTER-PROMPT step 7 |
+| Explainer | 1920×1080 (16:9) | Inherited Hub MASTER-PROMPT step 7 |
 
-Starter/UI use the approved palette, font families and motion. Label remaining
-layout/type-scale/logo/tone choices **vorläufig** without claiming that
-approved colors/fonts/motion are still awaiting approval.
+Local `oktober.config.json → motion.video` lists these aspect ratios as delivery
+possibilities. The pixel sizes come from the Hub production baseline, not a
+local master-prompt step or a project-specific video assignment.
+
+The Hub starter/UI use the approved palette, font families and motion; those
+reference implementations currently exist only in the Hub. For WIED previews,
+label remaining layout/type-scale/logo/tone choices **vorläufig** without
+claiming that approved colors/fonts/motion are still awaiting approval.

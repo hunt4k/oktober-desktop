@@ -17,7 +17,7 @@ export function el(tag, attributes = {}, ...children) {
 
 export function icon(name, size = 20) {
   return el('img', {
-    class: 'icon', src: `../assets/icons/${name}.svg`, alt: '',
+    class: 'icon', src: new URL(`../assets/icons/${name}.svg`, import.meta.url).href, alt: '',
     width: size, height: size, 'aria-hidden': 'true', draggable: false,
   });
 }

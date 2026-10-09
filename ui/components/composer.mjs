@@ -1,4 +1,5 @@
 import { el, icon, button } from '../dom.mjs';
+import { popoverOpen, popoverClose, enter } from '../../motion/ui/motion.mjs';
 
 let sequence = 0;
 export function createComposer(api) {
@@ -10,6 +11,7 @@ export function createComposer(api) {
     { to: 'both', label: 'Beide', name: 'sparkle' },
   ];
   let selected = recipients[2], enabled = true, pending = false, destroyed = false;
+  let popoverGeneration = 0, selectionTimer = null;
   const input = el('textarea', { class: 'composer-input', rows: 2,
     'aria-label': 'Was soll als Nächstes passieren?', placeholder: 'Was soll als Nächstes passieren?',
     'aria-describedby': `${id}-hint ${id}-status` });
@@ -20,7 +22,9 @@ export function createComposer(api) {
   const status = el('p', { class: 'composer-status', id: `${id}-status`, role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true' });
   const choices = recipients.map(recipient => button(recipient.label, () => {
     if (!enabled || pending || destroyed) return;
-    selected = recipient; updateRecipient(); close(true);
+    selected = recipient; updateRecipient();
+    const generation = popoverGeneration;
+    selectionTimer = setTimeout(() => { if (generation === popoverGeneration) close(true); }, 120);
   }, { name: recipient.name, className: 'recipient-choice', role: 'menuitemradio', 'aria-label': recipient.label, tabindex: -1, 'aria-checked': 'false' }));
   popover.append(el('span', { class: 'muted', text: 'AN WEN GEHT DEIN AUFTRAG?' }), ...choices);
   const root = el('section', { class: 'composer', 'aria-label': 'Auftrag schreiben' }, input,
@@ -39,17 +43,22 @@ export function createComposer(api) {
       const checked = recipients[index] === selected;
       choice.setAttribute('aria-checked', String(checked)); choice.tabIndex = checked ? 0 : -1;
     });
+    if (root.isConnected) void enter(trigger, { kind: 'tab' });
   }
   function open() {
     if (!enabled || pending || destroyed) return;
-    popover.hidden = false; trigger.setAttribute('aria-expanded', 'true');
+    clearTimeout(selectionTimer); popoverGeneration += 1; popover.inert = false;
+    popover.hidden = false; trigger.setAttribute('aria-expanded', 'true'); root.dataset.popoverOpen = 'true';
+    void popoverOpen(popover);
     choices[recipients.indexOf(selected)].focus();
   }
   function close(restore = false) {
-    popover.hidden = true; trigger.setAttribute('aria-expanded', 'false');
-    if (restore && !trigger.disabled && !destroyed) trigger.focus();
+    clearTimeout(selectionTimer); const generation = ++popoverGeneration;
+    if (restore && popover.contains(document.activeElement) && !trigger.disabled && !destroyed) trigger.focus();
+    trigger.setAttribute('aria-expanded', 'false'); root.dataset.popoverOpen = 'false'; popover.inert = true;
+    if (!popover.hidden) void popoverClose(popover).then(() => { if (generation === popoverGeneration) popover.hidden = true; });
   }
-  function toggle() { if (popover.hidden) open(); else close(true); }
+  function toggle() { if (trigger.getAttribute('aria-expanded') === 'false') open(); else close(true); }
   const message = error => typeof error === 'string' ? error : error?.message || 'Unbekannter Fehler.';
   async function submit() {
     if (!enabled || pending || destroyed || !input.value.trim()) return;
@@ -84,7 +93,7 @@ export function createComposer(api) {
     const next = ({ ArrowDown: (current + 1) % 3, ArrowRight: (current + 1) % 3, ArrowUp: (current + 2) % 3, ArrowLeft: (current + 2) % 3, Home: 0, End: 2 })[event.key];
     if (next !== undefined) { event.preventDefault(); choices.forEach((choice, i) => { choice.tabIndex = i === next ? 0 : -1; }); choices[next].focus(); }
   }, options);
-  document.addEventListener('click', event => { if (!popover.hidden && event.target instanceof Node && !popover.contains(event.target) && !trigger.contains(event.target)) close(true); }, options);
+  document.addEventListener('click', event => { if (!popover.hidden && event.target instanceof Node && !popover.contains(event.target) && !trigger.contains(event.target)) close(false); }, options);
   updateRecipient(); refresh();
   return { root, setEnabled(value) { enabled = Boolean(value); if (!enabled) close(); refresh(); },
     focus() { if (!destroyed && enabled && !pending) input.focus(); },

@@ -54,7 +54,7 @@ export function summarize(dir, { lastOpened = null } = {}) {
 }
 
 /** Hub + every project folder below projectsPath; most recently opened first. */
-export function listProjects({ hubPath, projectsPath, opened = {} }) {
+export function listProjects({ hubPath, projectsPath, opened = {}, recent = [] }) {
   const dirs = [];
   if (projectsPath && existsSync(projectsPath)) {
     for (const d of readdirSync(projectsPath, { withFileTypes: true })) {
@@ -64,6 +64,7 @@ export function listProjects({ hubPath, projectsPath, opened = {} }) {
   }
   if (hubPath && isProject(hubPath)) dirs.push(hubPath);
   for (const p of Object.keys(opened)) if (!dirs.includes(p) && isProject(p)) dirs.push(p);
+  for (const p of recent) if (!dirs.includes(p) && isProject(p)) dirs.push(p);
   return dirs
     .map((d) => summarize(d, { lastOpened: opened[d] || null }))
     .sort((a, b) => String(b.lastOpened || '').localeCompare(String(a.lastOpened || '')) || Number(a.isHub) - Number(b.isHub) || a.name.localeCompare(b.name, 'de'));
