@@ -17,7 +17,7 @@ const env = { USERPROFILE: 'C:\\nowhere', PATH: '' };
 test('settings: defaults follow D-011 and validation refuses unsupported effort', () => {
   const d = defaultSettings(env);
   assert.deepEqual(d.agents.claude, { model: 'opus', effort: 'max', subagentModel: 'sonnet' });
-  assert.deepEqual(d.agents.codex, { model: 'gpt-6.1-sol', effort: 'ultra', subagentModel: '' });
+  assert.deepEqual(d.agents.codex, { model: 'gpt-6.1-sol', effort: 'ultra', subagentModel: '', fullAccess: true });
   assert.throws(() => mergeSettings(d, { agents: { codex: { model: 'gpt-6-luna' } } }), /unterstützt den Aufwand „ultra“ nicht/);
   assert.equal(mergeSettings(d, { agents: { codex: { model: 'gpt-6-luna', effort: 'max' } } }).agents.codex.model, 'gpt-6-luna');
   assert.equal(mergeSettings(d, { agents: { codex: { model: 'future-model', effort: 'ultra' } } }).agents.codex.model, 'future-model');
@@ -50,7 +50,9 @@ test('agents: launch specs carry kickoff, model and effort as separate arguments
   assert.equal(c.env.CLAUDE_CODE_SUBAGENT_MODEL, 'sonnet');
   assert.equal(c.cwd, 'C:\\p & q');
   const x = buildLaunch('codex', { root: 'C:\\p', settings: mergeSettings(settings, { agents: { codex: { subagentModel: 'gpt-6-astra' } } }), env, find });
-  assert.deepEqual(x.args, ['-m', 'gpt-6.1-sol', '-c', 'model_reasoning_effort=ultra', '-c', 'agents.default_subagent_model=gpt-6-astra', KICKOFF.codex]);
+  assert.deepEqual(x.args, ['-m', 'gpt-6.1-sol', '-c', 'model_reasoning_effort=ultra', '--ask-for-approval', 'never', '--sandbox', 'danger-full-access', '-c', 'agents.default_subagent_model=gpt-6-astra', KICKOFF.codex]);
+  const asking = buildLaunch('codex', { root: 'C:\p', settings: mergeSettings(settings, { agents: { codex: { fullAccess: false } } }), env, find });
+  assert.ok(!asking.args.includes('--ask-for-approval'));
   const missing = buildLaunch('codex', { root: 'C:\\p', settings, env, find: () => null });
   assert.equal(missing.missing, true);
   assert.match(missing.error, /einrichten\.bat/);

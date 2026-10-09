@@ -51,7 +51,8 @@ export function defaultSettings(env = process.env) {
     autoStartAgents: true,
     agents: {
       claude: { model: 'opus', effort: 'max', subagentModel: 'sonnet' },
-      codex: { model: 'gpt-6.1-sol', effort: 'ultra', subagentModel: '' },
+      // fullAccess: no approval prompts, no sandbox (owner D-016: Oktober runs unattended).
+      codex: { model: 'gpt-6.1-sol', effort: 'ultra', subagentModel: '', fullAccess: true },
     },
     recent: [],
   };
@@ -81,6 +82,7 @@ export function validateSettings(s) {
   if (!CLAUDE_EFFORTS.includes(c.effort)) throw new Error(`Claude kennt den Aufwand „${c.effort}“ nicht (erlaubt: ${CLAUDE_EFFORTS.join(', ')}).`);
   checkModel(x.model, 'Codex-Modell');
   checkModel(x.subagentModel ?? '', 'Codex-Subagenten-Modell', { optional: true });
+  if (typeof x.fullAccess !== 'boolean') throw new Error('Codex-Vollzugriff muss ja oder nein sein.');
   if (!CODEX_EFFORTS.includes(x.effort)) throw new Error(`Codex kennt den Aufwand „${x.effort}“ nicht (erlaubt: ${CODEX_EFFORTS.join(', ')}).`);
   const known = CODEX_MODELS[x.model];
   if (known && ['max', 'ultra'].includes(x.effort) && !known.includes(x.effort)) {

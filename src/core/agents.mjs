@@ -57,6 +57,8 @@ export function buildLaunch(agent, { root, settings, env = process.env, find = w
   } else {
     // -c values are TOML; bare words fall back to strings, so no quotes are needed.
     args = ['-m', cfg.model, '-c', `model_reasoning_effort=${cfg.effort}`];
+    // D-016: the owner is often away; with full access Codex never stops at an approval prompt.
+    if (cfg.fullAccess) args.push('--ask-for-approval', 'never', '--sandbox', 'danger-full-access');
     if (cfg.subagentModel) args.push('-c', `agents.default_subagent_model=${cfg.subagentModel}`);
     args.push(KICKOFF.codex);
   }

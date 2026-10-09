@@ -81,7 +81,9 @@ interface Settings {
   autoStartAgents: boolean;         // default true (D-006)
   agents: {
     claude: { model: string; effort: 'low'|'medium'|'high'|'xhigh'|'max'; subagentModel: string };
-    codex:  { model: string; effort: string; subagentModel: string };   // subagentModel '' = Codex decides per spawn
+    codex:  { model: string; effort: string; subagentModel: string; fullAccess: boolean };
+                                    // subagentModel '' = Codex decides per spawn
+                                    // fullAccess (default true, D-016): --ask-for-approval never --sandbox danger-full-access
   };                                // defaults: opus/max/sonnet · gpt-6.1-sol/ultra/''
                                     // known Codex models: gpt-6.1-sol, gpt-6-astra (max|ultra), gpt-6-luna (max, no ultra);
                                     // set() rejects a known model with an unsupported effort, never substitutes silently
