@@ -1,0 +1,8 @@
+@font-face { font-family: "Source Sans 3"; src: url("SourceSans3-Regular.otf") format("opentype"); font-style: normal; font-weight: 400; font-display: swap; }
+@font-face { font-family: "Source Sans 3"; src: url("SourceSans3-It.otf") format("opentype"); font-style: italic; font-weight: 400; font-display: swap; }
+@font-face { font-family: "Source Sans 3"; src: url("SourceSans3-Semibold.otf") format("opentype"); font-style: normal; font-weight: 600; font-display: swap; }
+@font-face { font-family: "Source Sans 3"; src: url("SourceSans3-Bold.otf") format("opentype"); font-style: normal; font-weight: 700; font-display: swap; }
+@font-face { font-family: "Times New Roman"; src: local("Times New Roman"); font-style: normal; font-weight: 400; font-display: swap; }
+@font-face { font-family: "Times New Roman"; src: local("Times New Roman Bold"); font-style: normal; font-weight: 700; font-display: swap; }
+@font-face { font-family: "Times"; src: local("Times New Roman"); font-style: normal; font-weight: 400; font-display: swap; }
+@font-face { font-family: "Times"; src: local("Times New Roman Bold"); font-style: normal; font-weight: 700; font-display: swap; }
