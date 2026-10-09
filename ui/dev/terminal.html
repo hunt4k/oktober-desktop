@@ -1,0 +1,20 @@
+<!doctype html>
+<!-- Dev preview for T-008: both terminals against the real window.oktober (use fixture agents, see ui/dev/terminal.mjs). -->
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <title>Terminal-Vorschau</title>
+  <link rel="stylesheet" href="../../styles/fonts.css">
+  <link rel="stylesheet" href="../../styles/tokens.css">
+  <link rel="stylesheet" href="../../styles/terminal.css">
+  <style>
+    body { margin: 0; height: 100vh; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 16px; box-sizing: border-box; background: var(--okt-color-canvas); }
+    .terminal-host { background: var(--okt-color-canvas); border: 1px solid var(--okt-color-border); border-radius: 12px; padding: 12px; overflow: hidden; min-height: 0; }
+  </style>
+  <script type="module" src="terminal.mjs"></script>
+</head>
+<body>
+  <div class="terminal-host" id="claude"></div>
+  <div class="terminal-host" id="codex"></div>
+</body>
+</html>
