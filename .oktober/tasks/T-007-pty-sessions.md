@@ -4,7 +4,7 @@ title: Kern: Claude und Codex als PTY-Sitzungen
 goal: G-2
 owner: claude
 lane: core
-status: todo
+status: doing
 priority: P1
 grants: []
 depends_on: [T-001]
@@ -19,3 +19,4 @@ Schritt 4: `src/core/sessions.mjs`, `src/core/agents.mjs`. Startet `claude`/`cod
 
 ## Log
 - 2026-10-09 13:55 claude: angelegt
+- 2026-10-09 14:52 claude: doing
