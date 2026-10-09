@@ -216,3 +216,13 @@ See `MASTER-PROMPT.md` → Definition of done.
 | 3 Architecture | done |
 | 4 Details | done |
 | 5 Handover | done — written into this folder |
+
+### Build status (2026-10-09)
+| Goal | State | Evidence |
+|---|---|---|
+| G-1 Live project view | core done, UI in progress (Codex T-004, T-013, T-015) | `src/core/state.mjs` + `watch.mjs`: status change visible in 34–129 ms at 200 ms polling; read against this project, `probelauf` and the hub |
+| G-2 Agents in the window | core done, UI in progress (T-008, T-012) | Real Electron window with fixture agents: both `running` < 3 s, "Beide" per-recipient results, process tree ends on stop |
+| G-3 Look and motion | in progress | Motion concept `motion/concepts/oktober-desktop/` (M1–M10); tokens/fonts/icons T-003 |
+| G-4 Projects, tools, settings | core done, UI open (T-014, T-016) | `src/core/{projects,settings}.mjs`, unit tests |
+| G-5 Installer and hub switch | installer builds (T-017), icon pending (T-018); hub switch T-021 | `dist/Oktober Setup 0.1.0.exe`; packaged app loads node-pty, xterm, UI from ASAR |
+

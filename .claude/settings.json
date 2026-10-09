@@ -7,21 +7,35 @@
       "Bash(git diff*)",
       "Bash(git log*)",
       "Bash(git add *)",
-      "Bash(git commit *)"
+      "Bash(git commit *)",
+      "Bash(npm start*)",
+      "Bash(npm test*)",
+      "Bash(npm run dist*)",
+      "Bash(npm run test:e2e*)",
+      "Bash(npm install*)",
+      "Bash(node scripts/vendor-oktober-lib.mjs*)"
     ]
   },
   "hooks": {
     "UserPromptSubmit": [
       {
         "hooks": [
-          { "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.oktober/bin/hooks/prompt-inbox.mjs\"", "timeout": 10 }
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.oktober/bin/hooks/prompt-inbox.mjs\"",
+            "timeout": 10
+          }
         ]
       }
     ],
     "Stop": [
       {
         "hooks": [
-          { "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.oktober/bin/hooks/stop-guard.mjs\"", "timeout": 10 }
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.oktober/bin/hooks/stop-guard.mjs\"",
+            "timeout": 10
+          }
         ]
       }
     ]
