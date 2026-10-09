@@ -1,0 +1,6 @@
+<svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+  <!-- Oktober mark (video sidebar): two offset cards, the front one covers the back one. -->
+  <rect width="512" height="512" rx="112" fill="#0d0d0d"/>
+  <rect x="104" y="112" width="184" height="216" rx="36" fill="none" stroke="#f2f2f2" stroke-width="28"/>
+  <rect x="224" y="184" width="184" height="216" rx="36" fill="#0d0d0d" stroke="#f2f2f2" stroke-width="28"/>
+</svg>

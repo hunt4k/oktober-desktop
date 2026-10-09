@@ -1,0 +1,186 @@
+/* Settings view styles */
+
+.settings-view {
+  display: flex;
+  flex-direction: column;
+  gap: var(--okt-space-6);
+  padding: var(--okt-content-padding);
+  background-color: var(--okt-color-canvas);
+  color: var(--okt-color-text);
+  font-family: var(--okt-font-body);
+  font-size: var(--okt-text-base);
+  line-height: var(--okt-line-height-body);
+  max-width: 600px;
+}
+
+.settings-view form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--okt-space-6);
+}
+
+.settings-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--okt-space-3);
+  padding: var(--okt-space-4);
+  background-color: var(--okt-color-surface);
+  border: 1px solid var(--okt-color-border);
+  border-radius: var(--okt-radius-base);
+}
+
+.settings-label {
+  margin: 0;
+  padding: 0;
+  font-size: var(--okt-text-xs);
+  font-weight: var(--okt-font-weight-semibold);
+  text-transform: uppercase;
+  letter-spacing: var(--okt-letter-spacing-label);
+  color: var(--okt-color-text-secondary);
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--okt-space-2);
+}
+
+.form-group label {
+  font-size: var(--okt-text-sm);
+  color: var(--okt-color-text);
+  font-weight: var(--okt-font-weight-regular);
+}
+
+.text-input,
+.select-input {
+  min-height: var(--okt-control-min-height);
+  padding: var(--okt-space-2) var(--okt-space-3);
+  background-color: var(--okt-color-surface-elevated);
+  color: var(--okt-color-text);
+  border: 1px solid var(--okt-color-border-control);
+  border-radius: var(--okt-radius-sm);
+  font-family: var(--okt-font-body);
+  font-size: var(--okt-text-sm);
+  transition: border-color var(--okt-duration-fast) ease-out;
+}
+
+.text-input:focus,
+.select-input:focus {
+  outline: none;
+  border-color: var(--okt-color-focus);
+  box-shadow: 0 0 0 var(--okt-focus-width) color-mix(in srgb, var(--okt-color-focus) 10%, transparent);
+}
+
+.text-input::placeholder {
+  color: var(--okt-color-text-muted);
+}
+
+.checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: var(--okt-space-3);
+  cursor: pointer;
+  font-size: var(--okt-text-sm);
+  user-select: none;
+}
+
+.checkbox-label input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  cursor: pointer;
+  accent-color: var(--okt-color-text);
+}
+
+.form-actions {
+  display: flex;
+  gap: var(--okt-space-3);
+  margin-top: var(--okt-space-4);
+}
+
+.primary-button {
+  min-height: var(--okt-control-min-height);
+  padding: var(--okt-space-2) var(--okt-space-4);
+  background-color: var(--okt-color-text);
+  color: var(--okt-color-text-inverse);
+  border: none;
+  border-radius: var(--okt-radius-pill);
+  font-family: var(--okt-font-body);
+  font-size: var(--okt-text-sm);
+  font-weight: var(--okt-font-weight-semibold);
+  cursor: pointer;
+  transition: background-color var(--okt-duration-fast) ease-out;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--okt-space-2);
+}
+
+.primary-button:hover:not(:disabled) {
+  background-color: var(--okt-color-surface-inverse);
+}
+
+.primary-button:focus {
+  outline: none;
+  box-shadow: 0 0 0 var(--okt-focus-width) var(--okt-color-focus);
+}
+
+.primary-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.restart-buttons {
+  display: flex;
+  gap: var(--okt-space-3);
+  margin-top: var(--okt-space-3);
+}
+
+.restart-buttons button {
+  min-height: 32px;
+  padding: var(--okt-space-1) var(--okt-space-3);
+  background-color: var(--okt-color-surface-elevated);
+  color: var(--okt-color-text);
+  border: 1px solid var(--okt-color-border-control);
+  border-radius: var(--okt-radius-sm);
+  font-family: var(--okt-font-body);
+  font-size: var(--okt-text-sm);
+  cursor: pointer;
+  transition: background-color var(--okt-duration-fast) ease-out;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.restart-buttons button:hover {
+  background-color: var(--okt-color-surface-hover);
+}
+
+.error-message,
+.section-error {
+  /* D-005: grey scale only; errors stand out by a strong border and weight, not by colour. */
+  padding: var(--okt-space-3);
+  background-color: var(--okt-color-surface-elevated);
+  color: var(--okt-color-text);
+  border-radius: var(--okt-radius-sm);
+  font-size: var(--okt-text-sm);
+  font-weight: var(--okt-font-weight-semibold);
+  border: 1px solid var(--okt-color-text);
+}
+
+.success-message {
+  padding: var(--okt-space-3);
+  background-color: var(--okt-color-surface-elevated);
+  color: var(--okt-color-text-secondary);
+  border-radius: var(--okt-radius-sm);
+  font-size: var(--okt-text-sm);
+  border: 1px solid var(--okt-color-border);
+}
+
+.settings-footer {
+  padding: var(--okt-space-4);
+  text-align: center;
+  font-size: var(--okt-text-xs);
+  color: var(--okt-color-text-muted);
+  border-top: 1px solid var(--okt-color-border);
+  margin-top: var(--okt-space-6);
+}
