@@ -1,0 +1,20 @@
+---
+id: T-006
+title: Tests für den ProjectState-Leser
+goal: G-1
+owner: codex
+lane: test
+status: todo
+priority: P2
+grants: []
+depends_on: [T-005]
+---
+## Ziel
+`tests/state.test.mjs` mit Fixture-Projekten unter `tests/fixtures/` (leeres Projekt, laufendes Projekt, kaputte Dateien, Umlaut-Pfad). Prüft die Formen aus `src/contract.md`. Fehler im Kern als BUG melden, nicht selbst fixen.
+
+## Akzeptanz
+- [ ] `node --test "tests/*.test.mjs"` grün
+- [ ] Mindestens: Fortschritt, aktuelles Ziel, Freigaben-Zähler, kaputte Front Matter
+
+## Log
+- 2026-10-09 13:55 claude: angelegt
