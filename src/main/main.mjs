@@ -8,7 +8,7 @@
 import { app, BrowserWindow, dialog, net, protocol, session } from 'electron';
 import { existsSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { dirname, join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { resolveServedPath } from '../core/serve.mjs';
 import { CONTRACT_VERSION } from '../core/state.mjs';
@@ -140,6 +140,13 @@ function serveApp(request) {
   });
 }
 
+/** `Oktober.exe --project "<folder>"` (used by the hub's start.bat): the folder to open, or null. */
+export function projectArg(argv) {
+  const i = argv.indexOf('--project');
+  const value = i >= 0 ? argv[i + 1] : argv.find((a) => a.startsWith('--project='))?.slice('--project='.length);
+  return value ? value.replace(/[\\/]+$/, '') : null;
+}
+
 export function getMainWindow() {
   return mainWindow;
 }
@@ -147,8 +154,13 @@ export function getMainWindow() {
 if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {
-  app.on('second-instance', () => {
+  app.on('second-instance', (_event, argv) => {
     if (!mainWindow) return;
+    const project = projectArg(argv);
+    if (project && controller) {
+      // Not an Oktober folder: the current project stays open; the state event updates the window otherwise.
+      controller.openProject(project).catch(() => {});
+    }
     if (mainWindow.isMinimized()) mainWindow.restore();
     mainWindow.focus();
   });
@@ -163,6 +175,15 @@ if (!app.requestSingleInstanceLock()) {
       supported: vendoredVersion(),
     });
     registerIpc({ getWindow: getMainWindow, controller, contract: CONTRACT_VERSION });
+    // The renderer opens the most recent project on start; --project puts that folder first.
+    const project = projectArg(process.argv);
+    if (project) {
+      try {
+        controller.settings.touchRecent(resolve(project));
+      } catch {
+        // invalid path: the app starts with the project picker
+      }
+    }
     createWindow();
   });
 
