@@ -1,0 +1,40 @@
+# Oktober Desktop - Windows installer (D-004: NSIS only, per user, no admin).
+appId: de.wiedhoerforum.oktober
+productName: Oktober
+copyright: WIED
+directories:
+  output: dist
+  buildResources: build
+files:
+  - package.json
+  - src/**
+  - ui/**
+  - styles/**
+  - assets/**
+  - motion/ui/**
+  # production node_modules (node-pty, @xterm/*) are added by electron-builder
+  - "!**/*.map"
+  - "!**/*.pdb"
+# node-pty ships N-API prebuilds; rebuilding would need Visual Studio.
+npmRebuild: false
+nodeGypRebuild: false
+asar: true
+asarUnpack:
+  - node_modules/node-pty/**
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+  executableName: Oktober
+  signAndEditExecutable: true
+nsis:
+  oneClick: false
+  perMachine: false
+  allowElevation: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: always
+  createStartMenuShortcut: true
+  shortcutName: Oktober
+  uninstallDisplayName: Oktober
+  artifactName: "Oktober Setup ${version}.${ext}"
+  deleteAppDataOnUninstall: false
