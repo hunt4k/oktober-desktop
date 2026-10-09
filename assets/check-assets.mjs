@@ -26,6 +26,22 @@ for (const folder of ['fonts', 'icons']) {
   }
 }
 
+const agentDirectory = new URL('assets/agents/', root);
+const agents = JSON.parse(await readFile(new URL('source.json', agentDirectory), 'utf8'));
+assert.equal(agents.files.length, 2);
+for (const item of agents.files) {
+  assert.match(item.filename, /^(?:claude\.svg|codex\.png)$/);
+  assert.match(item.url, /^https:\/\/(?:www\.anthropic\.com|openai\.com)\//);
+  const data = await readFile(new URL(item.filename, agentDirectory));
+  assert.equal(data.length, item.bytes, `${item.filename}: size changed`);
+  assert.equal(createHash('sha256').update(data).digest('hex'), item.sha256, `${item.filename}: hash changed`);
+  if (item.filename.endsWith('.svg')) {
+    assert.match(data.toString('utf8'), /<svg\b/);
+    assert.doesNotMatch(data.toString('utf8'), /<(?:script|foreignObject|image)\b|\bon\w+\s*=|(?:href|xlink:href)\s*=/i);
+  } else assert.equal(data.subarray(0, 8).toString('hex'), '89504e470d0a1a0a');
+  verified++;
+}
+
 const css = await readFile(new URL('styles/tokens.css', root), 'utf8');
 const hexColors = [...css.matchAll(/#[\da-f]{6}\b/gi)].map(match => match[0]);
 for (const color of hexColors) assert.equal(color.slice(1, 3).toLowerCase(), color.slice(3, 5).toLowerCase());

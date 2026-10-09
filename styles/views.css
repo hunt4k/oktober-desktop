@@ -25,6 +25,8 @@
   outline-offset: var(--okt-focus-offset);
 }
 .okt-view .icon, .okt-ap-dialog .icon { flex: none; filter: invert(1) brightness(0.718); }
+.okt-view .icon.agent-icon, .okt-ap-dialog .icon.agent-icon { filter:none; }
+.okt-view .icon.agent-icon-claude, .okt-ap-dialog .icon.agent-icon-claude { filter:brightness(0) invert(1); }
 
 @keyframes okt-fade-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes okt-rise-in { from { opacity: 0; transform: translateY(var(--okt-views-rise)); } to { opacity: 1; transform: none; } }

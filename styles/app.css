@@ -8,6 +8,10 @@ button { cursor:pointer; min-height:36px; }
 button:disabled { cursor:default; opacity:.55; }
 button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible,[tabindex]:focus-visible { outline:2px solid var(--okt-color-focus); outline-offset:2px; }
 .icon { display:inline-block; flex:0 0 auto; filter:invert(1); }
+.icon.agent-icon { object-fit:contain; filter:none; }
+.icon.agent-icon-claude { filter:brightness(0) invert(1); }
+.recipient-choice[aria-checked=true] .icon.agent-icon { filter:invert(1); }
+.recipient-choice[aria-checked=true] .icon.agent-icon-claude { filter:brightness(0); }
 .muted { color:var(--okt-color-text-muted); }
 .app-shell { display:grid; grid-template-columns:var(--okt-sidebar-width) minmax(0,1fr); height:100dvh; min-width:1100px; min-height:700px; overflow:hidden; }
 .sidebar { display:flex; flex-direction:column; min-height:0; padding:24px 16px 16px; border-right:1px solid var(--okt-color-border); }

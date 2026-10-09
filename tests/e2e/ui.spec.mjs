@@ -36,6 +36,9 @@ test('reference shell, local assets and keyboard recipient selection', async ({ 
   await ui.open(); const page = ui.page;
   await expect(page.locator('.agent-panel')).toHaveCount(2);
   await expect(page.locator('.agent-panel h2').first()).toHaveText('Claude');
+  await expect(page.locator('[data-agent="claude"] .agent-icon')).toHaveAttribute('src', /assets\/agents\/claude\.svg$/);
+  await expect(page.locator('[data-agent="codex"] .agent-icon')).toHaveAttribute('src', /assets\/agents\/codex\.png$/);
+  await expect.poll(() => page.locator('.agent-avatar img').evaluateAll(images => images.every(image => image.complete && image.naturalWidth > 0))).toBe(true);
   expect(await page.evaluate(() => typeof window.require)).toBe('undefined');
   expect(await page.evaluate(() => document.fonts.check('16px Inter'))).toBe(true);
   const trigger = page.locator('.recipient-trigger');

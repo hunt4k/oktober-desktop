@@ -20,7 +20,7 @@ export function createAgentPanel(agent, { onSessionAction, onResult, previewArtw
   let hintApplicable = false;
   const name = LABELS[agent];
   const status = el('span', { class: 'status-chip', 'data-testid': `status-${agent}` });
-  const avatar = el('span', { class: 'agent-avatar' }, icon(agent === 'claude' ? 'asterisk' : 'terminal', 24));
+  const avatar = el('span', { class: 'agent-avatar' }, icon(agent, 24));
   const activity = el('div', { class: 'activity-feed', role: 'tabpanel', id: `${agent}-activity`, 'aria-label': `${name}: Aktivität` });
   for (const event of ['wheel', 'touchstart', 'pointerdown']) activity.addEventListener(event, () => { following = false; }, { passive: true });
   activity.addEventListener('keydown', event => { if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End'].includes(event.key)) following = false; });

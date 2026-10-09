@@ -16,8 +16,10 @@ export function el(tag, attributes = {}, ...children) {
 }
 
 export function icon(name, size = 20) {
+  const agentFile = { claude: 'claude.svg', codex: 'codex.png' }[name];
   return el('img', {
-    class: 'icon', src: new URL(`../assets/icons/${name}.svg`, import.meta.url).href, alt: '',
+    class: agentFile ? `icon agent-icon agent-icon-${name}` : 'icon',
+    src: new URL(agentFile ? `../assets/agents/${agentFile}` : `../assets/icons/${name}.svg`, import.meta.url).href, alt: '',
     width: size, height: size, 'aria-hidden': 'true', draggable: false,
   });
 }

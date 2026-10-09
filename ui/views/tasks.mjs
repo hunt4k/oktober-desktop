@@ -1,7 +1,7 @@
 /**
  * Aufgaben (T-015): board with the columns Vorgeschlagen / Todo / In Arbeit /
  * Review / Erledigt / Blockiert, built from state.tasks. A card shows id,
- * title, owner glyph (claude = asterisk, codex = terminal), priority, goal, the
+ * title, original agent symbol, priority, goal, the
  * last log line (clamped) and the time of the last change.
  *
  * createTasksView(api) -> { root, update(state) }
@@ -22,7 +22,7 @@ const COLUMNS = [
   ['done', 'Erledigt'],
   ['blocked', 'Blockiert'],
 ];
-const OWNERS = { claude: { name: 'Claude', glyph: 'asterisk' }, codex: { name: 'Codex', glyph: 'terminal' } };   // same glyphs as the agent panels
+const OWNERS = { claude: { name: 'Claude', glyph: 'claude' }, codex: { name: 'Codex', glyph: 'codex' } };   // same symbols as the agent panels
 const PRIORITY_RANK = { P1: 1, P2: 2, P3: 3 };
 
 /** "10:24" for today, "09.10. 10:24" otherwise (+ year when it differs). Accepts ISO and "YYYY-MM-DD HH:MM". */

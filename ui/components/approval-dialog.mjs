@@ -24,7 +24,7 @@ import { renderMarkdown } from '../markdown.mjs';
 let uid = 0;
 
 const TYPES = { FREIGABE: 'Freigabe', FRAGE: 'Frage', INFO: 'Info' };
-const AGENTS = { claude: { name: 'Claude', glyph: 'asterisk' }, codex: { name: 'Codex', glyph: 'terminal' } };   // same glyphs as the agent panels
+const AGENTS = { claude: { name: 'Claude', glyph: 'claude' }, codex: { name: 'Codex', glyph: 'codex' } };   // same symbols as the agent panels
 const MAX_ANSWER = 2000;   // same limit as the main process (src/core/approvals.mjs)
 const HINTS = {
   FREIGABE: 'Schreibe „Freigegeben“ oder nenne, was sich ändern soll.',

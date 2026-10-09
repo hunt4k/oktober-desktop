@@ -6,8 +6,8 @@ export function createComposer(api) {
   const id = `composer-${++sequence}`;
   const listeners = new AbortController();
   const recipients = [
-    { to: 'claude', label: 'Claude', name: 'asterisk' },
-    { to: 'codex', label: 'Codex', name: 'terminal' },
+    { to: 'claude', label: 'Claude', name: 'claude' },
+    { to: 'codex', label: 'Codex', name: 'codex' },
     { to: 'both', label: 'Beide', name: 'sparkle' },
   ];
   let selected = recipients[2], enabled = true, pending = false, destroyed = false;
