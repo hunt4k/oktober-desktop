@@ -5,17 +5,34 @@
  * access lives in the main process (src/core/); the renderer (ui/) is
  * sandboxed and only sees `window.oktober` from preload.cjs.
  */
-import { app, BrowserWindow, net, protocol, session } from 'electron';
-import { existsSync } from 'node:fs';
+import { app, BrowserWindow, dialog, net, protocol, session } from 'electron';
+import { existsSync, readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { resolveServedPath } from '../core/serve.mjs';
+import { CONTRACT_VERSION } from '../core/state.mjs';
+import { createController } from './controller.mjs';
 import { registerIpc } from './ipc.mjs';
+
+const require = createRequire(import.meta.url);
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 export const APP_ROOT = join(HERE, '..', '..');
 
 const BACKGROUND = '#0b0b0c';
+
+// Tests and a second profile can point the app at another settings folder.
+if (process.env.OKTOBER_USER_DATA) app.setPath('userData', process.env.OKTOBER_USER_DATA);
+
+function vendoredVersion() {
+  try {
+    const v = JSON.parse(readFileSync(join(HERE, '..', 'vendor', 'oktober-lib', 'VERSION.json'), 'utf8'));
+    return `hub ${v.commit ?? 'unbekannt'}`;
+  } catch {
+    return 'unbekannt';
+  }
+}
 
 // The renderer is served from oktober://app/<path> so the CSP below applies
 // (file:// pages get no response headers). Served folders: src/core/serve.mjs.
@@ -41,6 +58,35 @@ const CSP = [
 ].join('; ');
 
 let mainWindow = null;
+let controller = null;
+let quitting = false;
+
+const send = (channel, ...args) => {
+  if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send(channel, ...args);
+};
+
+/** Ask before ending running agents; then stop their process trees and quit. */
+async function confirmAndQuit(event) {
+  if (quitting) return;
+  const running = controller?.sessions.running() ?? [];
+  event?.preventDefault();
+  if (running.length) {
+    const names = running.map((a) => (a === 'claude' ? 'Claude' : 'Codex')).join(' und ');
+    const { response } = await dialog.showMessageBox(mainWindow, {
+      type: 'question',
+      buttons: ['Beenden', 'Abbrechen'],
+      defaultId: 1,
+      cancelId: 1,
+      title: 'Oktober beenden',
+      message: `${names} ${running.length > 1 ? 'arbeiten' : 'arbeitet'} noch.`,
+      detail: 'Beim Beenden werden die Agenten gestoppt. Ihr Stand bleibt in .oktober/ erhalten.',
+    });
+    if (response !== 0) return;
+  }
+  quitting = true;
+  await controller?.shutdown();
+  app.exit(0);
+}
 
 function createWindow() {
   mainWindow = new BrowserWindow({
@@ -63,6 +109,11 @@ function createWindow() {
   });
 
   mainWindow.once('ready-to-show', () => mainWindow.show());
+  mainWindow.on('close', (event) => {
+    if (!quitting) confirmAndQuit(event);
+  });
+  mainWindow.on('maximize', () => send('window:maximized', true));
+  mainWindow.on('unmaximize', () => send('window:maximized', false));
   mainWindow.on('closed', () => {
     mainWindow = null;
   });
@@ -71,7 +122,8 @@ function createWindow() {
   mainWindow.webContents.on('will-navigate', (event) => event.preventDefault());
   mainWindow.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
 
-  mainWindow.loadURL(`${SCHEME}://app/${UI_ENTRY}`);
+  // OKTOBER_MOCK=1 renders against ui/mock-api.mjs (screenshots, UI work without agents).
+  mainWindow.loadURL(`${SCHEME}://app/${UI_ENTRY}${process.env.OKTOBER_MOCK ? '?mock' : ''}`);
   return mainWindow;
 }
 
@@ -102,9 +154,20 @@ if (!app.requestSingleInstanceLock()) {
   app.whenReady().then(() => {
     protocol.handle(SCHEME, serveApp);
     session.defaultSession.setPermissionRequestHandler((_wc, _permission, callback) => callback(false));
-    registerIpc({ getWindow: getMainWindow });
+    controller = createController({
+      userDataDir: app.getPath('userData'),
+      spawn: require('node-pty').spawn,
+      emit: send,
+      supported: vendoredVersion(),
+    });
+    registerIpc({ getWindow: getMainWindow, controller, contract: CONTRACT_VERSION });
     createWindow();
   });
 
+  app.on('before-quit', (event) => {
+    if (!quitting) confirmAndQuit(event);
+  });
   app.on('window-all-closed', () => app.quit());
+  // Safety net for hard exits (crash, app.exit, installer update): no agent tree may outlive the app.
+  process.on('exit', () => controller?.sessions.killAllSync());
 }
