@@ -149,7 +149,7 @@ As `OKTOBER.md` §3, plus: `package.json`, `package-lock.json`, `build/`,
 |---|---|---|
 | 1 | Windows 10/11 x64 only | medium |
 | 2 | Hub at `C:\Users\HFL\Desktop\oktober` (settable); needed only for new projects | low |
-| 3 | Owner input typed while an agent runs a shell tool (e.g. `oktober wait`) is queued by the CLI; measured live in T-009 | medium |
+| 3 | Owner input is written to the PTY; the CLI controls queueing and steering during tools. Installed Codex acknowledged input sent during an observed wait; the earlier request's final reply was superseded. Claude measurement remains unavailable due to its account limit. See `reports/abnahme-2026-10-09.md`. | medium |
 | 4 | Claude: `--model opus --effort max`, subagents `sonnet` via `CLAUDE_CODE_SUBAGENT_MODEL`; Codex: `-m gpt-6.1-sol -c model_reasoning_effort="ultra"`; Luna/Astra IDs confirmed by Codex | low |
 | 5 | Unsigned build; SmartScreen warns once | low |
 | 6 | Closing the window ends both sessions after confirmation | low |
@@ -178,7 +178,7 @@ As `OKTOBER.md` §3, plus: `package.json`, `package-lock.json`, `build/`,
 
 ### Decided without asking
 - Name "Oktober", `Oktober.exe`, Windows 10/11 x64.
-- German UI with "du"; neutral agent glyphs.
+- German UI with "du"; original Claude and Codex symbols, displayed in monochrome at the owner's request (D-021).
 - Default models Opus/max (subagents Sonnet, Haiku available) and
   Sol 6.1/ultra; editable in settings.
 - Unsigned build; signing only with an owner approval (costs money).
@@ -220,9 +220,10 @@ See `MASTER-PROMPT.md` → Definition of done.
 ### Build status (2026-10-09)
 | Goal | State | Evidence |
 |---|---|---|
-| G-1 Live project view | core done, UI in progress (Codex T-004, T-013, T-015) | `src/core/state.mjs` + `watch.mjs`: status change visible in 34–129 ms at 200 ms polling; read against this project, `probelauf` and the hub |
-| G-2 Agents in the window | core done, UI in progress (T-008, T-012) | Real Electron window with fixture agents: both `running` < 3 s, "Beide" per-recipient results, process tree ends on stop |
-| G-3 Look and motion | in progress | Motion concept `motion/concepts/oktober-desktop/` (M1–M10); tokens/fonts/icons T-003 |
-| G-4 Projects, tools, settings | core done, UI open (T-014, T-016) | `src/core/{projects,settings}.mjs`, unit tests |
-| G-5 Installer and hub switch | installer builds (T-017), icon pending (T-018); hub switch T-021 | `dist/Oktober Setup 0.1.0.exe`; packaged app loads node-pty, xterm, UI from ASAR |
+| G-1 Live project view | done | Installed ConPTY integration: live task ≤3 s, real approval file answered, all views usable |
+| G-2 Agents in the window | implemented; final Claude validation limited by account quota | Real Codex confirms composer and input during wait; fixture agents verify both routes and lifecycle. Claude launches; fresh reply/Wait measurement pending until quota reset at 18:30 |
+| G-3 Look and motion | done, accepted under owner's delegated approval D-020 | Reference states 1/8/16 s, 1920×1080 and 1280×800, M1–M10, reduced motion, installed UI tests |
+| G-4 Projects, tools, settings | done | Real scaffold, missing-tool PATH test, settings persistence and new launch values verified |
+| G-5 Installer and hub switch | done | Final NSIS installation, desktop/start-menu shortcuts; approved hub commit `585ab26`, synced projects, installed launch/fallback test |
 
+Release evidence and remaining provider constraint: `reports/abnahme-2026-10-09.md`. Start via the **Oktober** desktop shortcut or the project's `start.bat`. Installer: `dist/Oktober Setup 0.1.0.exe`.
