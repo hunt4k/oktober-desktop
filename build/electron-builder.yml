@@ -13,6 +13,7 @@ files:
   - assets/**
   - motion/ui/**
   # production node_modules (node-pty, @xterm/*) are added by electron-builder
+  - "!ui/dev/**"
   - "!**/*.map"
   - "!**/*.pdb"
 # node-pty ships N-API prebuilds; rebuilding would need Visual Studio.

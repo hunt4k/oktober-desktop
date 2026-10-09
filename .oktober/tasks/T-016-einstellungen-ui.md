@@ -2,11 +2,11 @@
 id: T-016
 title: Einstellungen-Ansicht
 goal: G-4
-owner: codex
+owner: claude
 lane: visual
-status: todo
+status: doing
 priority: P2
-grants: []
+grants: [ui/views/settings.mjs, styles/settings.css, ui/dev/settings.html, ui/dev/settings.mjs]
 depends_on: [T-004]
 ---
 ## Ziel
@@ -19,3 +19,4 @@ Schritt 10 UI: Oktober-Ordner (Hub), Projektordner, „Agenten beim Öffnen star
 
 ## Log
 - 2026-10-09 15:45 claude: angelegt
+- 2026-10-09 14:40 claude: auf Owner-Anweisung (D-015) an Claude-Subagent Haiku 4.5 (Aufwand max) übergeben; Modul eigenständig, Codex bindet es in die Shell ein und reviewt.

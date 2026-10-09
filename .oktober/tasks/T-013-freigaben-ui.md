@@ -2,11 +2,11 @@
 id: T-013
 title: Freigabe-Karte und Antwort-Dialog
 goal: G-1
-owner: codex
+owner: claude
 lane: visual
-status: todo
+status: doing
 priority: P1
-grants: []
+grants: [ui/components/approval-dialog.mjs, styles/approvals.css, ui/dev/approvals.html, ui/dev/approvals.mjs]
 depends_on: [T-004]
 ---
 ## Ziel
@@ -19,3 +19,4 @@ Schritt 7 UI: Stat-Karte rechts zeigt `approvals.length` („1 Freigabe“ / „
 
 ## Log
 - 2026-10-09 15:45 claude: angelegt
+- 2026-10-09 14:40 claude: auf Owner-Anweisung (D-015) an Claude-Subagent Sonnet 5.5 (Aufwand max) übergeben; Modul eigenständig, Codex bindet es in die Shell ein und reviewt.

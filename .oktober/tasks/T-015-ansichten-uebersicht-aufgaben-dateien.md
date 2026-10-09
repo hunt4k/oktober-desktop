@@ -2,11 +2,11 @@
 id: T-015
 title: Ansichten Übersicht, Aufgaben und Dateien
 goal: G-1
-owner: codex
+owner: claude
 lane: visual
-status: todo
+status: doing
 priority: P2
-grants: []
+grants: [ui/views/overview.mjs, ui/views/tasks.mjs, ui/views/files.mjs, ui/markdown.mjs, styles/views.css, ui/dev/views.html, ui/dev/views.mjs]
 depends_on: [T-004]
 ---
 ## Ziel
@@ -19,3 +19,4 @@ Schritt 9: *Übersicht* = Ziele mit Erfolgskriterium und Fortschritt je Ziel, le
 
 ## Log
 - 2026-10-09 15:45 claude: angelegt
+- 2026-10-09 14:40 claude: auf Owner-Anweisung (D-015) an Claude-Subagent Sonnet 5.5 (Aufwand max) übergeben; Modul eigenständig, Codex bindet es in die Shell ein und reviewt.

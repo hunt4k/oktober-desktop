@@ -37,7 +37,9 @@ function vendoredVersion() {
 // The renderer is served from oktober://app/<path> so the CSP below applies
 // (file:// pages get no response headers). Served folders: src/core/serve.mjs.
 const SCHEME = 'oktober';
-const UI_ENTRY = existsSync(join(APP_ROOT, 'ui', 'index.html')) ? 'ui/index.html' : 'src/main/static/placeholder.html';
+// OKTOBER_ENTRY=ui/dev/<page>.html loads a dev preview page instead (must be below ui/dev/).
+const DEV_ENTRY = /^ui\/dev\/[\w-]+\.html$/.test(process.env.OKTOBER_ENTRY || '') ? process.env.OKTOBER_ENTRY : null;
+const UI_ENTRY = DEV_ENTRY || (existsSync(join(APP_ROOT, 'ui', 'index.html')) ? 'ui/index.html' : 'src/main/static/placeholder.html');
 
 protocol.registerSchemesAsPrivileged([
   { scheme: SCHEME, privileges: { standard: true, secure: true, supportFetchAPI: true } },

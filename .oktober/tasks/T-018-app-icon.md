@@ -2,11 +2,11 @@
 id: T-018
 title: App-Icon und Installer-Grafik
 goal: G-5
-owner: codex
+owner: claude
 lane: visual
-status: todo
+status: doing
 priority: P2
-grants: []
+grants: [assets/icon.svg, assets/icon.png, assets/icon.ico]
 depends_on: [T-003]
 ---
 ## Ziel
@@ -18,3 +18,4 @@ depends_on: [T-003]
 
 ## Log
 - 2026-10-09 15:45 claude: angelegt
+- 2026-10-09 14:40 claude: auf Owner-Anweisung (D-015) an Claude-Subagent Haiku 4.5 (Aufwand max) übergeben; Modul eigenständig, Codex bindet es in die Shell ein und reviewt.
