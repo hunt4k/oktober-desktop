@@ -6,7 +6,7 @@
  * sandboxed and only sees `window.oktober` from preload.cjs.
  */
 import { app, BrowserWindow, dialog, net, protocol, session } from 'electron';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -175,6 +175,14 @@ if (!app.requestSingleInstanceLock()) {
       supported: vendoredVersion(),
     });
     registerIpc({ getWindow: getMainWindow, controller, contract: CONTRACT_VERSION });
+    // The hub's start.bat finds the installed app through this file (any install folder).
+    if (app.isPackaged) {
+      try {
+        writeFileSync(join(app.getPath('userData'), 'exe-path.txt'), app.getPath('exe'));
+      } catch {
+        // start.bat falls back to the default install folder
+      }
+    }
     // The renderer opens the most recent project on start; --project puts that folder first.
     const project = projectArg(process.argv);
     if (project) {
