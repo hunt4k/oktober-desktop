@@ -1,0 +1,31 @@
+{
+  "name": "oktober-desktop",
+  "productName": "Oktober",
+  "version": "0.1.0",
+  "description": "Oktober Desktop: Claude (Boss) and Codex (Manager) side by side in one window.",
+  "author": "WIED",
+  "license": "UNLICENSED",
+  "private": true,
+  "type": "module",
+  "main": "src/main/main.mjs",
+  "scripts": {
+    "postinstall": "install-electron",
+    "start": "electron .",
+    "test": "node --test \"tests/*.test.mjs\"",
+    "test:e2e": "playwright test tests/e2e",
+    "dist": "electron-builder --config build/electron-builder.yml --win nsis"
+  },
+  "dependencies": {
+    "@xterm/addon-fit": "0.11.0",
+    "@xterm/xterm": "6.0.0",
+    "node-pty": "1.1.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.64.0",
+    "electron": "44.7.0",
+    "electron-builder": "26.15.3"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

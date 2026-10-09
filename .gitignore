@@ -8,3 +8,5 @@ motion/**/*.mp4
 motion/**/renders/
 .oktober/start.log
 tmp/
+
+dist/
