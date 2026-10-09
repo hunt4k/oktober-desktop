@@ -22,3 +22,7 @@
 *.ttf  binary
 *.otf  binary
 *.zip  binary
+
+# Frozen upstream SVG bytes are verified against their source hashes.
+assets/icons/*.svg -text
+assets/agents/*.svg -text
