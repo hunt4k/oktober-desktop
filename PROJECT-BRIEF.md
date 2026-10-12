@@ -5,8 +5,8 @@
 
 ## 1. Idea
 
-**What:** Oktober as a Windows program: one black window ("Oktober Black")
-that replaces `start.bat` + Windows Terminal. It shows the project's goal,
+**What:** Oktober as a Windows program: one dark window ("Oktober Glass"
+since 0.2.0; "Oktober Black" in 0.1.0) that replaces `start.bat` + Windows Terminal. It shows the project's goal,
 progress and approvals, runs Claude (Boss) and Codex (Manager) as embedded
 terminal sessions side by side, and lets the owner talk to Claude, Codex or
 both from one input field.
@@ -18,7 +18,10 @@ from `.oktober/`; a message to "Beide" arrives in both sessions.
 **Not included:** No server or cloud service, no own AI logic, no change to the
 Oktober file protocol.
 
-Binding look: `brand/oktober-black-claude.mp4`. Merksatz from the idea: both
+Binding look since 0.2.0: the owner-supplied "Oktober Glass" reference build
+(D-022), transferred strictly 1:1 by the project `../desig-uebertragen` (its
+`reference/MANIFEST.md` pins every byte). The 0.1.0 look ("Oktober Black")
+came from `brand/oktober-black-claude.mp4`. Merksatz from the idea: both
 halves delegate to subagents — Claude: Opus 5.5 (main), Sonnet 5.5, Haiku;
 Codex: Sol 6.1, GPT 6 Luna, GPT 6 Astra; effort Max/Ultra everywhere.
 
@@ -62,7 +65,7 @@ HTML/CSS/ES modules, sandboxed, and talks to the main process only through
 | `src/core/projects.mjs` | Hub discovery, project list, recent, create via hub scaffold | Node | Claude |
 | `src/core/settings.mjs` | `%APPDATA%\Oktober\settings.json` | JSON | Claude |
 | `ui/` | Shell, views, components, mock API | HTML, ES modules | Codex |
-| `styles/` | Tokens and app CSS ("Oktober Black") | CSS | Codex |
+| `styles/` | Tokens and app CSS ("Oktober Glass"; backdrop in `glass.css`) | CSS | Codex |
 | `assets/` | Icons (SVG), app icon `.ico`, installer art | SVG, ICO | Codex |
 | `motion/concepts/oktober-desktop/` | Motion concept from the video | Markdown | Claude |
 | `motion/ui/` | Popover, panel, card, status motion | CSS + WAAPI | Codex |
@@ -141,7 +144,9 @@ As `OKTOBER.md` §3, plus: `package.json`, `package-lock.json`, `build/`,
 | Pure black and white UI, no WIED colors (owner, Phase 4) | WIED red as accent; full WIED palette | Owner wants the video 1:1; the app is a neutral Oktober product, so `brand/WIED-STANDARDS.md` does not govern its UI (it still governs WIED material) |
 | Agents start as soon as a project opens (owner, Phase 4) | Start button | Same behavior as `start.bat`; owner accepts token use from opening |
 | The app replaces `start.bat` and `neues-projekt.bat` (owner, Phase 4) | App as an addition | Owner's choice; the hub switch is a separate, approved change at the end (step 14), the `.bat` files stay until then |
-| Neutral agent glyphs | Vendor logos | Avoids trademark use; the video's icons are a design study |
+| Original vendor marks, in their vendor colours since 0.2.0 (D-021, D-023) | Neutral glyphs; monochrome marks (0.1.0) | The owner asked for the originals (D-021); the Glass reference shows them in colour (D-023) |
+| Oktober Glass taken 1:1 from the owner-supplied build (D-022) | Redesign by hand; fixing its known defects | The owner supplied the finished design and chose strictly 1:1; byte and pixel comparisons prove it, and defects are only reported |
+| Shipped text files pinned to LF in `.gitattributes` (D-025) | `text=auto` with `core.autocrlf=true` | A checkout would rewrite CSS/HTML/JSON with CRLF, and builds would no longer match the reference bytes |
 | Settings in `%APPDATA%\Oktober` | In each project | Models and hub path are per owner, not per project; per-project `autonomy` stays in `oktober.config.json` |
 
 ### Assumptions
@@ -171,14 +176,15 @@ As `OKTOBER.md` §3, plus: `package.json`, `package-lock.json`, `build/`,
 - Delivery → **installer only**: `Oktober Setup <v>.exe`, per-user, no admin,
   Start-menu and desktop shortcut. No portable build.
 - Look → **pure black and white**, 1:1 like `brand/oktober-black-claude.mp4`,
-  no WIED colors in the app UI.
+  no WIED colors in the app UI. Superseded on 2026-10-12 by **Oktober Glass**
+  (owner-supplied build, strictly 1:1, still no WIED; D-022).
 - Opening a project → **both agents start immediately**.
 - Hub → **the app replaces** `start.bat` and `neues-projekt.bat`. Done as the
   last step with an owner `FREIGABE` (hub edits are outside this folder).
 
 ### Decided without asking
 - Name "Oktober", `Oktober.exe`, Windows 10/11 x64.
-- German UI with "du"; original Claude and Codex symbols, displayed in monochrome at the owner's request (D-021).
+- German UI with "du"; original Claude and Codex symbols (D-021), shown in their vendor colours since 0.2.0 (D-023; monochrome in 0.1.0).
 - Default models Opus/max (subagents Sonnet, Haiku available) and
   Sol 6.1/ultra; editable in settings.
 - Unsigned build; signing only with an owner approval (costs money).
@@ -199,7 +205,9 @@ npm start
 - Start (dev): `npm start`
 - Unit tests: `node --test "tests/*.test.mjs"`
 - Smoke test: `npm run test:e2e`
-- Build: `npm run dist` → `dist/`
+- Build: `npm run dist` → `dist/` (0.2.0 was built with `--config.directories.output=dist/0.2.0`, so the older `dist/win-unpacked` stayed untouched; D-024)
+- Asset check: `node assets/check-assets.mjs` (lists the known reference contrast findings of Oktober Glass explicitly; fails on anything else)
+- Line endings: shipped text files are pinned to LF in `.gitattributes` (D-025); keep it that way, or builds stop matching the reference bytes.
 - Renderer code never imports Node modules; everything goes through `window.oktober`.
 - UI text German with "du"; code, comments, commits English.
 

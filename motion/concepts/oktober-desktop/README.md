@@ -1,4 +1,9 @@
-# Motion concept — Oktober Desktop ("Oktober Black")
+# Motion concept — Oktober Desktop ("Oktober Glass", formerly "Oktober Black")
+
+Since 0.2.0 the look is **Oktober Glass**, taken 1:1 from the owner-supplied
+reference build (D-022). Everything below still holds. The section
+"Glass additions" lists what the reference changed, and the reference's
+`motion/ui/motion.css` is binding where the two differ.
 
 Owner: Claude (motion director). Production: Codex in `motion/ui/` (T-010).
 Source: `brand/oktober-black-claude.mp4` (20 s, 1920×1080, 30 fps), analysed
@@ -99,6 +104,26 @@ Window appears already painted (`backgroundColor` matches, no white flash).
 Initial content: one fade of the whole workspace, `dur-base`, no stagger.
 Navigation between sidebar views: content cross-fade `dur-fast`.
 
+## Glass additions (0.2.0, from the reference build)
+Documented here, not designed here: these come unchanged from the reference
+(`motion/ui/motion.css`, `styles/*.css`).
+- Hover and press: the calm `dur-fast` transitions now also animate
+  `box-shadow` (the glass edge). They cover the project switcher, recent
+  projects, search trigger and results, the composer and text inputs as well.
+- Sidebar icons and tab labels fade opacity and colour on hover (`dur-fast`).
+- M9 tab underline: a 2px rounded bright line, lifted 6px off the panel edge,
+  with a soft glow. It still slides with `dur-base`, standard easing.
+- M1 popover arrow: only the lower half of the diamond is drawn, so it never
+  doubles the translucent glass; it has no blur of its own.
+- Terminal hint: enters with a `dur-fast` fade and a rise of a quarter of the
+  motion distance (`okt-terminal-hint-in`, `styles/terminal.css`).
+- Settings switches: the knob slides 16px (`dur-fast`, standard); under
+  reduced motion only its colour changes.
+- Approvals dialog: its lightly blurred backdrop fades in and out together
+  with the panel.
+- The backdrop (`styles/glass.css`) is static on purpose: every glass pane
+  re-blurs whatever moves behind it, so nothing loops behind the panels.
+
 ## Reduced motion
 `prefers-reduced-motion: reduce` → no translation, scale or blur anywhere;
 opacity fades of at most 160ms; M4 dots static; smooth scroll off.
@@ -106,7 +131,8 @@ opacity fades of at most 160ms; M4 dots static; smooth scroll off.
 ## What not to do
 - No animation on terminal output, no typewriter effects on agent text.
 - No looping or attention animations on idle elements, except M4 while busy.
-- No sound. No colours outside the grey scale.
+- No sound. No colours outside the grey scale, except the agent marks in
+  their vendor colours (D-023).
 - Do not tie motion to film timings; tie it to real events (state, clicks).
 
 ## Acceptance (for T-010)
