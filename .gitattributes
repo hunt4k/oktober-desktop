@@ -5,6 +5,16 @@
 *.mjs text eol=lf
 *.md  text eol=lf
 
+# Shipped app text keeps LF on every checkout, so a build stays byte-identical
+# to the Oktober Glass reference whatever core.autocrlf says (D-025).
+*.css  text eol=lf
+*.html text eol=lf
+*.json text eol=lf
+*.yml  text eol=lf
+*.cjs  text eol=lf
+*.svg  text eol=lf
+.gitattributes text eol=lf
+
 # Binary design and media assets: never convert line endings
 *.pdf  binary
 *.png  binary
