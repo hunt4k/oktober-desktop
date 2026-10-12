@@ -9,7 +9,7 @@ export function openDialog(title, body, { actions = [] } = {}) {
   const close = () => { if (root.open) root.close(); cleanup(); };
   root.append(el('header', { class: 'dialog-header' }, heading, button('Schließen', close, { className: 'button button-ghost', 'aria-label': 'Dialog schließen' })),
     el('div', { class: 'dialog-body' }, body instanceof Node ? body : String(body ?? '')),
-    actions.length ? el('footer', { class: 'dialog-actions' }, actions) : null);
+    ...(actions.length ? [el('footer', { class: 'dialog-actions' }, actions)] : []));
   root.addEventListener('cancel', event => { event.preventDefault(); close(); }); root.addEventListener('close', cleanup);
   document.body.append(root); root.showModal(); return { root, close };
 }
@@ -35,7 +35,7 @@ export function showProjectDialog(api, onOpen) {
     if (!dialog.root.isConnected) return;
     projectList.replaceChildren(...projects.map(project => {
       const node = button('', () => open(project.path), { className: 'button project-card' });
-      node.replaceChildren(el('strong', { text: `${project.name}${project.isHub ? ' · Hub' : ''}` }), el('span', { class: 'project-path', text: project.path }), project.goalTitle ? el('small', { text: project.goalTitle }) : null); controls.push(node); return node;
+      node.replaceChildren(el('strong', { text: `${project.name}${project.isHub ? ' · Hub' : ''}` }), el('span', { class: 'project-path', text: project.path }), ...(project.goalTitle ? [el('small', { text: project.goalTitle })] : [])); controls.push(node); return node;
     }));
     if (!projects.length) projectList.textContent = 'Noch keine Projekte.';
   }).catch(failure => { if (dialog.root.isConnected) { projectList.textContent = ''; showError(failure, error); } });

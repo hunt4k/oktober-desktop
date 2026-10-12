@@ -1,0 +1,59 @@
+/*
+ * Oktober Glass — the backdrop the frosted panels sit on.
+ * Static (no loops: every glass pane re-blurs whatever moves behind it).
+ * Two layers behind all content:
+ *   body::before  ambient light pools + fine grain (gives the blur something to catch)
+ *   body::after   soft chrome rings, the monochrome stand-in for the reference's
+ *                 blurred 3D objects; they sit behind the sidebar and the top right.
+ */
+html { background: var(--okt-color-canvas); }
+body { position: relative; isolation: isolate; background: transparent; }
+
+body::before,
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+body::before {
+  background:
+    /* grain: breaks up banding in the dark gradients */
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='.06'/></svg>"),
+    radial-gradient(42vmax 42vmax at 6% 96%, rgb(255 255 255 / 11%), transparent 62%),
+    radial-gradient(34vmax 30vmax at 92% 4%, rgb(255 255 255 / 9%), transparent 64%),
+    radial-gradient(48vmax 30vmax at 58% 58%, rgb(255 255 255 / 4.5%), transparent 70%),
+    radial-gradient(24vmax 24vmax at 34% 18%, rgb(255 255 255 / 3.5%), transparent 70%),
+    linear-gradient(160deg, #0d0d0d 0%, #070707 45%, #050505 100%);
+}
+
+body::after {
+  background:
+    /* ring behind the lower sidebar */
+    radial-gradient(circle at 7% 74%, transparent 0 7.2vmax, rgb(255 255 255 / 26%) 7.8vmax, rgb(255 255 255 / 7%) 9vmax, transparent 10.4vmax),
+    /* smaller ring overlapping it, like the stacked chrome objects in the reference */
+    radial-gradient(circle at 15% 86%, transparent 0 3.6vmax, rgb(255 255 255 / 18%) 4.1vmax, rgb(255 255 255 / 4%) 5vmax, transparent 5.8vmax),
+    /* large faint ring top right, behind the summary cards */
+    radial-gradient(circle at 96% 2%, transparent 0 13vmax, rgb(255 255 255 / 12%) 13.8vmax, rgb(255 255 255 / 3%) 15.5vmax, transparent 17vmax),
+    /* glossy bead between the agent panels */
+    radial-gradient(circle at 56% 47%, rgb(255 255 255 / 14%) 0, rgb(255 255 255 / 5%) 2.2vmax, transparent 4.5vmax);
+  filter: blur(6px);
+  opacity: .9;
+}
+
+/* Thin, glassy scrollbars everywhere. Pseudo-elements only: the standard
+   scrollbar-width/-color properties would switch Chromium to native Windows
+   scrollbars with arrow buttons. */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+::-webkit-scrollbar-thumb { background: rgb(255 255 255 / 14%); border: 3px solid transparent; border-radius: 999px; background-clip: padding-box; }
+::-webkit-scrollbar-thumb:hover { background-color: rgb(255 255 255 / 24%); }
+::selection { background: rgb(255 255 255 / 22%); color: #ffffff; }
+
+@media (prefers-reduced-transparency: reduce) {
+  body::after { display: none; }
+  body::before { background: var(--okt-color-canvas); }
+}

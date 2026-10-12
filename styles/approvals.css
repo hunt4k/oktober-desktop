@@ -1,9 +1,12 @@
 /*
- * Oktober Black — approvals dialog (T-013). Builds on styles/views.css
- * (primitives, .okt-md, icon tint); link both. Grey scale, --okt-* tokens only.
- * The <dialog> fills the window as a transparent scrim (so Electron's window
- * drag region cannot swallow clicks on it); the panel inside is the visible
- * dialog. Motion: fade + short rise in, shorter fade out; reduced motion comes
+ * Oktober Glass — approvals dialog (T-013). Builds on styles/views.css
+ * (primitives, .okt-md, icon tint); link both. Grey scale, --okt-* tokens only;
+ * the agent marks keep their vendor colours (no filter).
+ * The <dialog> fills the window as a dark scrim (so Electron's window drag
+ * region cannot swallow clicks on it); ::backdrop adds a light blur of the app
+ * behind. The panel inside is the visible dialog: floating overlay glass. Cards
+ * inside it are translucent tiles without their own backdrop-filter (never nest
+ * blurs). Motion: fade + short rise in, shorter fade out; reduced motion comes
  * from the token overrides.
  */
 
@@ -11,6 +14,8 @@
 @keyframes okt-rise-out { to { opacity: 0; transform: translateY(calc(var(--okt-views-rise) / 2)); } }
 
 .okt-ap-dialog {
+  /* Nested tile inside the overlay panel: a faint sheen, lighter than the panel. */
+  --okt-ap-tile: linear-gradient(150deg, rgb(255 255 255 / 7%) 0%, rgb(255 255 255 / 3%) 55%, rgb(255 255 255 / 2%) 100%);
   position: fixed;
   inset: 0;
   display: none;
@@ -22,7 +27,7 @@
   padding: var(--okt-space-6);
   border: 0;
   overflow: hidden;
-  background: color-mix(in srgb, var(--okt-color-canvas) 74%, transparent);
+  background: rgb(0 0 0 / 36%);
   -webkit-app-region: no-drag;
 }
 .okt-ap-dialog[open] {
@@ -30,8 +35,14 @@
   place-items: center;
   animation: okt-fade-in var(--okt-duration-base) var(--okt-ease-standard) both;
 }
-.okt-ap-dialog::backdrop { background: transparent; }
-.okt-ap-dialog.is-closing { animation: okt-fade-out var(--okt-duration-exit-base) var(--okt-ease-exit) both; }
+.okt-ap-dialog::backdrop {
+  background: rgb(0 0 0 / 28%);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+.okt-ap-dialog[open]::backdrop { animation: okt-fade-in var(--okt-duration-base) var(--okt-ease-standard) both; }
+.okt-ap-dialog.is-closing,
+.okt-ap-dialog.is-closing::backdrop { animation: okt-fade-out var(--okt-duration-exit-base) var(--okt-ease-exit) both; }
 
 .okt-ap-panel {
   display: flex;
@@ -40,10 +51,12 @@
   max-height: min(780px, 100%);
   min-height: 0;
   overflow: hidden;
-  background: var(--okt-color-surface);
-  border: var(--okt-border-width) solid var(--okt-color-border);
+  background: var(--okt-glass-overlay);
+  border: var(--okt-border-width) solid var(--okt-glass-border-strong);
   border-radius: var(--okt-radius-lg);
-  box-shadow: 0 24px 64px color-mix(in srgb, var(--okt-color-canvas) 80%, transparent);
+  box-shadow: var(--okt-glass-edge), var(--okt-glass-shadow-lg);
+  -webkit-backdrop-filter: var(--okt-glass-filter-strong);
+  backdrop-filter: var(--okt-glass-filter-strong);
   animation: okt-rise-in var(--okt-duration-base) var(--okt-ease-emphasis) both;
 }
 .okt-ap-dialog.is-closing .okt-ap-panel { animation: okt-rise-out var(--okt-duration-exit-base) var(--okt-ease-exit) both; }
@@ -55,7 +68,7 @@
   justify-content: space-between;
   gap: var(--okt-space-4);
   padding: var(--okt-space-6) var(--okt-space-4) var(--okt-space-4) var(--okt-space-6);
-  border-bottom: var(--okt-border-width) solid var(--okt-color-border-subtle);
+  border-bottom: var(--okt-border-width) solid var(--okt-color-border);
 }
 .okt-ap-heading { display: flex; flex-direction: column; gap: var(--okt-space-1); min-width: 0; }
 .okt-ap-title {
@@ -78,19 +91,20 @@
   width: var(--okt-control-min-height);
   height: var(--okt-control-min-height);
   padding: 0;
-  border: var(--okt-border-width) solid var(--okt-color-border);
+  border: var(--okt-border-width) solid var(--okt-color-border-strong);
   border-radius: var(--okt-radius-pill);
-  background: transparent;
+  background: var(--okt-color-surface);
+  box-shadow: var(--okt-glass-edge);
   cursor: pointer;
   transition: background-color var(--okt-duration-fast) var(--okt-ease-standard), border-color var(--okt-duration-fast) var(--okt-ease-standard);
 }
 .okt-ap-close:hover { background: var(--okt-color-surface-hover); border-color: var(--okt-color-border-control); }
-.okt-ap-close:active { background: var(--okt-color-surface-elevated); }
+.okt-ap-close:active { background: var(--okt-color-surface-active); }
 .okt-ap-close:hover .icon { filter: invert(1) brightness(0.949); }
 .okt-ap-dialog > .okt-ap-panel > .okt-notice { flex: none; margin: var(--okt-space-3) var(--okt-space-6) 0; }
 
 .okt-ap-body { display: flex; flex: 1 1 auto; flex-direction: column; min-height: 0; overflow-y: auto; padding: var(--okt-space-4) var(--okt-space-6) var(--okt-space-6); }
-.okt-ap-list { display: flex; flex-direction: column; gap: var(--okt-space-4); }
+.okt-ap-list { display: flex; flex-direction: column; gap: var(--okt-space-3); }
 .okt-ap-empty { padding: var(--okt-space-8) var(--okt-space-4); }
 
 .okt-ap-card {
@@ -100,9 +114,10 @@
   gap: var(--okt-space-3);
   min-width: 0;
   padding: var(--okt-space-4) var(--okt-space-6) var(--okt-space-6);
-  background: var(--okt-color-canvas);
+  background: var(--okt-ap-tile);
   border: var(--okt-border-width) solid var(--okt-color-border);
   border-radius: var(--okt-radius-base);
+  box-shadow: var(--okt-glass-edge);
 }
 .okt-ap-card.is-entering { animation: okt-rise-in var(--okt-duration-base) var(--okt-ease-emphasis) both; }
 .okt-ap-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--okt-space-2) var(--okt-space-3); }
@@ -110,9 +125,10 @@
   display: inline-flex;
   align-items: center;
   min-height: 24px;
-  padding: 0 var(--okt-space-2);
+  padding: 0 10px;
   border: var(--okt-border-width) solid var(--okt-color-border-control);
-  border-radius: var(--okt-radius-sm);
+  border-radius: var(--okt-radius-pill);
+  background: var(--okt-color-surface);
   font-size: var(--okt-text-xs);
   font-weight: var(--okt-font-weight-semibold);
   line-height: 1;
@@ -120,9 +136,11 @@
   text-transform: uppercase;
   color: var(--okt-color-text);
 }
-.okt-ap-type[data-type="FREIGABE"] { background: var(--okt-color-surface-inverse); border-color: var(--okt-color-surface-inverse); color: var(--okt-color-text-inverse); }
-.okt-ap-type[data-type="INFO"] { border-color: var(--okt-color-border); font-weight: var(--okt-font-weight-regular); color: var(--okt-color-text-secondary); }
-.okt-ap-from { display: inline-flex; align-items: center; gap: var(--okt-space-1); font-size: var(--okt-text-xs); color: var(--okt-color-text-secondary); }
+.okt-ap-type[data-type="FREIGABE"] { background: var(--okt-button-primary-bg); border-color: transparent; color: var(--okt-button-primary-text); box-shadow: inset 0 1px 0 rgb(255 255 255 / 90%); }
+.okt-ap-type[data-type="INFO"] { background: transparent; border-color: var(--okt-color-border); font-weight: var(--okt-font-weight-regular); color: var(--okt-color-text-secondary); }
+.okt-ap-from { display: inline-flex; align-items: center; gap: 6px; font-size: var(--okt-text-xs); color: var(--okt-color-text-secondary); }
+/* Agent marks keep their vendor colours (Claude Clay, white OpenAI knot): no recolouring filter. */
+.okt-ap-dialog .okt-ap-from .icon.agent-icon { filter: none; }
 .okt-ap-time { margin-left: auto; font-size: var(--okt-text-xs); color: var(--okt-color-text-muted); font-variant-numeric: tabular-nums; }
 .okt-ap-card-title { margin: 0; font-size: var(--okt-text-lg); font-weight: var(--okt-font-weight-semibold); line-height: var(--okt-line-height-heading); overflow-wrap: anywhere; }
 .okt-ap-text { color: var(--okt-color-text-secondary); }
@@ -139,14 +157,16 @@
   resize: vertical;
   border: var(--okt-border-width) solid var(--okt-color-border-control);
   border-radius: var(--okt-radius-sm);
-  background: var(--okt-color-surface);
+  background: var(--okt-color-well);
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 30%);
   color: var(--okt-color-text);
   font: inherit;
   line-height: 1.5;
   caret-color: var(--okt-color-text);
-  transition: border-color var(--okt-duration-fast) var(--okt-ease-standard);
+  transition: border-color var(--okt-duration-fast) var(--okt-ease-standard), box-shadow var(--okt-duration-fast) var(--okt-ease-standard);
 }
 .okt-ap-input::placeholder { color: var(--okt-color-text-muted); }
+.okt-ap-input:hover:not(:focus-visible):not(:disabled) { border-color: rgb(255 255 255 / 42%); }
 .okt-ap-input:focus-visible { border-color: var(--okt-color-text); }
 .okt-ap-input:disabled, .okt-ap-input[readonly] { color: var(--okt-color-text-secondary); }
 .okt-ap-input:disabled { border-color: var(--okt-color-border); cursor: not-allowed; opacity: 1; }
@@ -165,7 +185,7 @@
 .okt-ap-hint { margin: 0; }
 .okt-ap-count { font-variant-numeric: tabular-nums; color: var(--okt-color-text-secondary); }
 
-.okt-ap-done { display: flex; flex-direction: column; gap: var(--okt-space-2); padding: var(--okt-space-3) var(--okt-space-4); border: var(--okt-border-width) solid var(--okt-color-border); border-radius: var(--okt-radius-sm); background: var(--okt-color-surface); }
+.okt-ap-done { display: flex; flex-direction: column; gap: var(--okt-space-2); padding: var(--okt-space-3) var(--okt-space-4); border: var(--okt-border-width) solid var(--okt-color-border); border-radius: var(--okt-radius-sm); background: var(--okt-color-surface); box-shadow: var(--okt-glass-edge); }
 .okt-ap-done-head { display: inline-flex; align-items: center; gap: var(--okt-space-2); }
 .okt-ap-done-head .icon { filter: invert(1) brightness(0.949); }
 .okt-ap-done-text { margin: 0; color: var(--okt-color-text-secondary); white-space: pre-wrap; overflow-wrap: anywhere; }

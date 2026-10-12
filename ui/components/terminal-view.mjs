@@ -14,7 +14,8 @@
  * - Typing only while the project is compatible and the session runs;
  *   otherwise a short German hint appears. Automatic terminal replies are
  *   always forwarded (see REPLY).
- * - Pure grey palette (D-005), including the 16 ANSI colours.
+ * - Pure grey palette (D-005), including the 16 ANSI colours, on a transparent
+ *   background (the glass well of .terminal-host shows through).
  * Agent output is rendered by xterm only, never as HTML.
  *
  * Usage (ui/app.mjs):
@@ -36,25 +37,42 @@ const MIN_ROWS = 5;
 const HINT_MS = 2500;
 const css = (name, fallback) => getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
 
-/** ANSI colours mapped onto greys: distinct by brightness, no hue (D-005). */
+/**
+ * ANSI colours mapped onto greys: distinct by brightness, no hue (D-005).
+ * Glass: the background is fully transparent, so the recessed well of the
+ * .terminal-host frame shows through. Its rgb channels (~ the well over dark
+ * glass) are what xterm blends the opaque selection colour against.
+ * xterm only parses #hex and comma rgb()/rgba() (anything else must be opaque),
+ * so CSS Color 4 values like `rgb(255 255 255 / 10%)` are converted first.
+ */
 function theme() {
-  const fg = css('--okt-color-text', '#f2f2f2');
-  const bg = css('--okt-color-canvas', '#0d0d0d');
+  const color = (name, fallback) => {
+    const value = css(name, fallback);
+    const m = /^rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)\s*(?:[,/]\s*([\d.]+)(%?)\s*)?\)$/i.exec(value);
+    if (!m) return /^#[\da-f]{3,8}$/i.test(value) ? value : fallback;
+    const alpha = m[4] === undefined ? 1 : Math.min(1, Number(m[4]) / (m[5] ? 100 : 1));
+    return `rgba(${[m[1], m[2], m[3]].map((c) => Math.round(Number(c))).join(', ')}, ${Number(alpha.toFixed(3))})`;
+  };
+  const fg = color('--okt-color-text', '#f5f5f5');
   return {
-    background: bg,
+    background: 'rgba(16, 16, 16, 0)',
     foreground: fg,
-    cursor: fg,
-    cursorAccent: bg,
-    selectionBackground: css('--okt-color-surface-hover', '#292929'),
-    selectionInactiveBackground: css('--okt-color-surface-elevated', '#202020'),
-    black: '#1a1a1a', brightBlack: '#5c5c5c',
-    red: '#bdbdbd', brightRed: '#e0e0e0',
+    cursor: '#ffffff',
+    cursorAccent: '#0a0a0a',
+    selectionBackground: 'rgba(255, 255, 255, 0.24)',
+    selectionInactiveBackground: color('--okt-color-surface-active', 'rgba(255, 255, 255, 0.14)'),
+    scrollbarSliderBackground: 'rgba(255, 255, 255, 0.14)',
+    scrollbarSliderHoverBackground: 'rgba(255, 255, 255, 0.24)',
+    scrollbarSliderActiveBackground: 'rgba(255, 255, 255, 0.32)',
+    // black stays a faint tile on the well; brightBlack (hints, dim UI text) keeps >= 4.5:1.
+    black: '#2a2a2a', brightBlack: '#858585',
+    red: '#bdbdbd', brightRed: '#e3e3e3',
     green: '#a8a8a8', brightGreen: '#d6d6d6',
-    yellow: '#c9c9c9', brightYellow: '#ebebeb',
-    blue: '#949494', brightBlue: '#c2c2c2',
+    yellow: '#c9c9c9', brightYellow: '#ededed',
+    blue: '#999999', brightBlue: '#c4c4c4',
     magenta: '#b0b0b0', brightMagenta: '#dadada',
-    cyan: '#9e9e9e', brightCyan: '#cccccc',
-    white: '#d4d4d4', brightWhite: '#f2f2f2',
+    cyan: '#a1a1a1', brightCyan: '#cfcfcf',
+    white: '#d4d4d4', brightWhite: '#ffffff',
   };
 }
 
@@ -144,6 +162,7 @@ export function createTerminalView(agent, api) {
       lineHeight: 1.2,
       cursorBlink: false,
       scrollback: 5000,
+      allowTransparency: true, // glass: the host's well shows through the transparent theme background
       theme: theme(),
     });
     fit = new FitAddon();
