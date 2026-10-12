@@ -16,6 +16,9 @@ test('approved hub launchers select a project and preserve the missing-app fallb
   for (const name of ['start.bat', 'neues-projekt.bat', '.oktober/bin/launch/find-app.bat']) copyFileSync(join(hub, name), join(fixture, name));
   for (const name of ['start-terminal', 'neues-projekt-terminal']) writeFileSync(join(fixture, `${name}.bat`), `@echo off\r\necho ${name}>"%~dp0${name}.proof"\r\nexit /b 0\r\n`);
   const env = { ...process.env, APPDATA: appData, OKTOBER_USER_DATA: profile }; delete env.OKTOBER_MOCK;
+  // Like an Explorer double-click: agent shells set NoDefaultCurrentDirectoryInExePath,
+  // which stops cmd from finding the bare "start.bat" in the project folder.
+  for (const key of Object.keys(env)) if (key.toLowerCase() === 'nodefaultcurrentdirectoryinexepath') delete env[key];
   let app;
   try {
     console.log('hub probe: launch');
