@@ -54,7 +54,8 @@ const test = base.extend({
     let app;
     try {
       const calibration = ['--disable-gpu', '--disable-gpu-compositing',
-        '--force-color-profile=srgb', '--force-device-scale-factor=1'];
+        '--force-color-profile=srgb', '--force-device-scale-factor=1',
+        '--disable-font-subpixel-positioning', '--disable-lcd-text'];
       app = await _electron.launch({
         executablePath: executable ? resolve(executable) : electron,
         args: executable ? calibration : ['.', ...calibration],
