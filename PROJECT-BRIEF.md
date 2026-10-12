@@ -235,3 +235,14 @@ See `MASTER-PROMPT.md` → Definition of done.
 | G-5 Installer and hub switch | done | Final NSIS installation, desktop/start-menu shortcuts; approved hub commit `585ab26`, synced projects, installed launch/fallback test |
 
 Release evidence and remaining provider constraint: `reports/abnahme-2026-10-09.md`. Start via the **Oktober** desktop shortcut or the project's `start.bat`. Installer: `dist/Oktober Setup 0.1.0.exe`.
+
+### Build status (2026-10-12) — 0.2.0 "Oktober Glass"
+| Check | State | Evidence |
+|---|---|---|
+| Design in source, byte for byte | done | The 12 design files equal the owner's reference build (SHA-256 per file in `../desig-uebertragen/reference/MANIFEST.md`) |
+| Packaged app vs reference | done | `app.asar` contents: 418 files, only `package.json` (version) and `assets/check-assets.mjs` differ; installer embeds the same `app.asar` |
+| Screenshots vs reference | done | 28 states × 2 sizes: 26 pixel-identical with a reference run, 2 within the reference's own measured raster variation (D-015 in the transfer project); old design rejected 28/28 |
+| Tests | done | Unit 17/17, asset check green with 9 pinned reference contrast findings, E2E 42/42 against the packaged exe |
+| Known reference findings | reported, not fixed (owner: strictly 1:1) | Input borders below 3:1, muted text below 4.5:1 on bright glass: `../desig-uebertragen/reports/design-findings.md` |
+
+Evidence: `reports/abnahme-2026-10-12-glass.md`. Installer: `dist/0.2.0/Oktober Setup 0.2.0.exe` (the owner installs it; agents never run it).
