@@ -12,6 +12,8 @@ export const CLAUDE_EFFORTS = ['low', 'medium', 'high', 'xhigh', 'max'];
 export const CODEX_EFFORTS = ['low', 'medium', 'high', 'xhigh', 'max', 'ultra'];
 /** Codex models with known effort support (Codex's model cache, D-011). Others are accepted unchecked. */
 export const CODEX_MODELS = {
+  'gpt-6.2-astra': ['max', 'ultra'],
+  'gpt-6.2-sol': ['max', 'ultra'],
   'gpt-6.1-sol': ['max', 'ultra'],
   'gpt-6-astra': ['max', 'ultra'],
   'gpt-6-luna': ['max'],
@@ -50,9 +52,10 @@ export function defaultSettings(env = process.env) {
     projectsPath: projectsPathOf(hubPath),
     autoStartAgents: true,
     agents: {
-      claude: { model: 'opus', effort: 'max', subagentModel: 'sonnet' },
+      // Hub D-023/D-026: the formula pins full IDs; every Claude subagent runs on Opus 5.5.
+      claude: { model: 'claude-opus-5-5', effort: 'xhigh', subagentModel: 'claude-opus-5-5' },
       // fullAccess: no approval prompts, no sandbox (owner D-016: Oktober runs unattended).
-      codex: { model: 'gpt-6.1-sol', effort: 'ultra', subagentModel: '', fullAccess: true },
+      codex: { model: 'gpt-6.2-astra', effort: 'high', subagentModel: 'gpt-6.2-astra', fullAccess: true },
     },
     recent: [],
   };

@@ -85,8 +85,8 @@ interface Settings {
     codex:  { model: string; effort: string; subagentModel: string; fullAccess: boolean };
                                     // subagentModel '' = Codex decides per spawn
                                     // fullAccess (default true, D-016): --ask-for-approval never --sandbox danger-full-access
-  };                                // defaults: opus/max/sonnet · gpt-6.1-sol/ultra/''
-                                    // known Codex models: gpt-6.1-sol, gpt-6-astra (max|ultra), gpt-6-luna (max, no ultra);
+  };                                // defaults: claude-opus-5-5/xhigh/claude-opus-5-5 · gpt-6.2-astra/high/gpt-6.2-astra (hub D-026)
+                                    // known Codex models: gpt-6.2-astra, gpt-6.2-sol, gpt-6.1-sol, gpt-6-astra (max|ultra), gpt-6-luna (max, no ultra); GPT-6.2 needs Codex CLI 0.172+;
                                     // set() rejects a known model with an unsupported effort, never substitutes silently
   recent: string[];                 // project paths, newest first (max 8)
 }

@@ -155,7 +155,7 @@ As `OKTOBER.md` §3, plus: `package.json`, `package-lock.json`, `build/`,
 | 1 | Windows 10/11 x64 only | medium |
 | 2 | Hub at `C:\Users\HFL\Desktop\oktober` (settable); needed only for new projects | low |
 | 3 | Owner input is written to the PTY; the CLI controls queueing and steering during tools. Installed Codex acknowledged input sent during an observed wait; the earlier request's final reply was superseded. Claude measurement remains unavailable due to its account limit. See `reports/abnahme-2026-10-09.md`. | medium |
-| 4 | Claude: `--model opus --effort max`, subagents `sonnet` via `CLAUDE_CODE_SUBAGENT_MODEL`; Codex: `-m gpt-6.1-sol -c model_reasoning_effort="ultra"`; Luna/Astra IDs confirmed by Codex | low |
+| 4 | **Updated 2026-11-24 (0.2.1, hub D-026):** Claude `--model claude-opus-5-5 --effort xhigh`, subagents `claude-opus-5-5` via `CLAUDE_CODE_SUBAGENT_MODEL`; Codex `-m gpt-6.2-astra -c model_reasoning_effort=high`, subagents `gpt-6.2-astra`; GPT-6.2 needs Codex CLI 0.172+ (verified with `codex exec`) | low |
 | 5 | Unsigned build; SmartScreen warns once | low |
 | 6 | Closing the window ends both sessions after confirmation | low |
 | 7 | Font: Inter (OFL-1.1, bundled) as the closest match to the video; Codex may propose another OFL font | low |
@@ -205,7 +205,7 @@ npm start
 - Start (dev): `npm start`
 - Unit tests: `node --test "tests/*.test.mjs"`
 - Smoke test: `npm run test:e2e`
-- Build: `npm run dist` → `dist/` (0.2.0 was built with `--config.directories.output=dist/0.2.0`, so the older `dist/win-unpacked` stayed untouched; D-024)
+- Build: `npm run dist` → `dist/` (0.2.1 was built with `--config.directories.output=dist/0.2.1`, 0.2.0 with `--config.directories.output=dist/0.2.0`, so the older `dist/win-unpacked` stayed untouched; D-024)
 - Asset check: `node assets/check-assets.mjs` (lists the known reference contrast findings of Oktober Glass explicitly; fails on anything else)
 - Line endings: shipped text files are pinned to LF in `.gitattributes` (D-025); keep it that way, or builds stop matching the reference bytes.
 - Renderer code never imports Node modules; everything goes through `window.oktober`.

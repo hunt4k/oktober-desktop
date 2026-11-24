@@ -17,9 +17,10 @@ const env = { USERPROFILE: 'C:\\nowhere', PATH: '' };
 
 test('settings: defaults follow D-011 and validation refuses unsupported effort', () => {
   const d = defaultSettings(env);
-  assert.deepEqual(d.agents.claude, { model: 'opus', effort: 'max', subagentModel: 'sonnet' });
-  assert.deepEqual(d.agents.codex, { model: 'gpt-6.1-sol', effort: 'ultra', subagentModel: '', fullAccess: true });
-  assert.throws(() => mergeSettings(d, { agents: { codex: { model: 'gpt-6-luna' } } }), /unterstützt den Aufwand „ultra“ nicht/);
+  assert.deepEqual(d.agents.claude, { model: 'claude-opus-5-5', effort: 'xhigh', subagentModel: 'claude-opus-5-5' });
+  assert.deepEqual(d.agents.codex, { model: 'gpt-6.2-astra', effort: 'high', subagentModel: 'gpt-6.2-astra', fullAccess: true });
+  assert.equal(mergeSettings(d, { agents: { codex: { model: 'gpt-6.2-sol', effort: 'ultra' } } }).agents.codex.model, 'gpt-6.2-sol');
+  assert.throws(() => mergeSettings(d, { agents: { codex: { model: 'gpt-6-luna', effort: 'ultra' } } }), /unterstützt den Aufwand „ultra“ nicht/);
   assert.equal(mergeSettings(d, { agents: { codex: { model: 'gpt-6-luna', effort: 'max' } } }).agents.codex.model, 'gpt-6-luna');
   assert.equal(mergeSettings(d, { agents: { codex: { model: 'future-model', effort: 'ultra' } } }).agents.codex.model, 'future-model');
   assert.throws(() => mergeSettings(d, { agents: { claude: { effort: 'ultra' } } }), /Claude kennt den Aufwand/);
@@ -37,7 +38,7 @@ test('settings: store persists, dedupes recent and survives a broken file', () =
     s.touchRecent('C:\\a');
     assert.deepEqual(createSettingsStore(dir, { env }).get().recent, ['C:\\a', 'C:\\b']);
     writeFileSync(join(dir, 'settings.json'), '{ kaputt');
-    assert.equal(createSettingsStore(dir, { env }).get().agents.claude.model, 'opus');
+    assert.equal(createSettingsStore(dir, { env }).get().agents.claude.model, 'claude-opus-5-5');
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -47,11 +48,11 @@ test('agents: launch specs carry kickoff, model and effort as separate arguments
   const settings = defaultSettings(env);
   const find = (name) => `C:\\bin\\${name}.exe`;
   const c = buildLaunch('claude', { root: 'C:\\p & q', settings, env, find });
-  assert.deepEqual(c.args, ['--model', 'opus', '--effort', 'max', KICKOFF.claude]);
-  assert.equal(c.env.CLAUDE_CODE_SUBAGENT_MODEL, 'sonnet');
+  assert.deepEqual(c.args, ['--model', 'claude-opus-5-5', '--effort', 'xhigh', KICKOFF.claude]);
+  assert.equal(c.env.CLAUDE_CODE_SUBAGENT_MODEL, 'claude-opus-5-5');
   assert.equal(c.cwd, 'C:\\p & q');
   const x = buildLaunch('codex', { root: 'C:\\p', settings: mergeSettings(settings, { agents: { codex: { subagentModel: 'gpt-6-astra' } } }), env, find });
-  assert.deepEqual(x.args, ['-m', 'gpt-6.1-sol', '-c', 'model_reasoning_effort=ultra', '--ask-for-approval', 'never', '--sandbox', 'danger-full-access', '-c', 'agents.default_subagent_model=gpt-6-astra', KICKOFF.codex]);
+  assert.deepEqual(x.args, ['-m', 'gpt-6.2-astra', '-c', 'model_reasoning_effort=high', '--ask-for-approval', 'never', '--sandbox', 'danger-full-access', '-c', 'agents.default_subagent_model=gpt-6-astra', KICKOFF.codex]);
   const asking = buildLaunch('codex', { root: 'C:\p', settings: mergeSettings(settings, { agents: { codex: { fullAccess: false } } }), env, find });
   assert.ok(!asking.args.includes('--ask-for-approval'));
   const missing = buildLaunch('codex', { root: 'C:\\p', settings, env, find: () => null });
