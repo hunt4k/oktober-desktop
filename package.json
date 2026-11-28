@@ -1,0 +1,19 @@
+{
+  "name": "oktober-desktop",
+  "productName": "Oktober",
+  "version": "0.1.0",
+  "description": "Oktober Desktop: Claude (Boss) and Codex (Manager) side by side in one window.",
+  "author": "WIED",
+  "license": "UNLICENSED",
+  "private": true,
+  "type": "module",
+  "main": "src/main/main.mjs",
+  "dependencies": {
+    "@xterm/addon-fit": "0.11.0",
+    "@xterm/xterm": "6.0.0",
+    "node-pty": "1.1.0"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

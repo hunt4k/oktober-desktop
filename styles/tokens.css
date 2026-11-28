@@ -1,0 +1,170 @@
+/*
+ * Oktober Glass — monochrome glassmorphism on a near-black backdrop.
+ * Reference: Dribbble "Smart Garden – AI Plant – Glassmorphism" (frosted dark
+ * panels, soft top-left sheen, 1px light edge, blurred chrome objects behind).
+ * Palette stays black/white (owner D-005: grayscale); only the agent marks
+ * (Claude Clay, OpenAI knot) keep their original vendor colours.
+ * Screenshot acceptance: 1920x1080 and 1280x800; window minimum: 1100x700.
+ * App font: locally bundled Inter (D-008); motion: WIED-STANDARDS.md section 6.
+ *
+ * Glass recipe (top-level surfaces only — never nest backdrop-filter):
+ *   background: var(--okt-glass-gradient), var(--okt-glass-tint);
+ *   border: 1px solid var(--okt-glass-border);
+ *   box-shadow: var(--okt-glass-edge), var(--okt-glass-shadow);
+ *   backdrop-filter: var(--okt-glass-filter);
+ *   border-radius: var(--okt-radius-lg);
+ * Nested pieces inside a glass surface use the translucent --okt-color-surface*
+ * fills and --okt-color-border* lines only (the parent already blurs).
+ * Floating layers (dialogs, popovers, menus) use --okt-glass-overlay for legibility.
+ */
+:root {
+  --okt-color-canvas: #070707;
+  --okt-color-canvas-raised: #0c0c0c;
+  /* Translucent white fills: read as frosted glass over the backdrop. */
+  --okt-color-surface: rgb(255 255 255 / 4.5%);
+  --okt-color-surface-elevated: rgb(255 255 255 / 7.5%);
+  --okt-color-surface-hover: rgb(255 255 255 / 10%);
+  --okt-color-surface-active: rgb(255 255 255 / 14%);
+  --okt-color-surface-inverse: #f5f5f5;
+  /* Opaque fallbacks when transparency is reduced or backdrop-filter is missing. */
+  --okt-color-surface-solid: #141414;
+  --okt-color-surface-solid-elevated: #1c1c1c;
+  /* Recessed wells (terminal, inputs, code): darker than the glass around them. */
+  --okt-color-well: rgb(0 0 0 / 32%);
+  --okt-color-well-strong: rgb(0 0 0 / 48%);
+  /* AA body contrast over the darkest glass (~#141414): text 17.0, secondary 9.1, muted 5.6. */
+  --okt-color-text: #f5f5f5;
+  --okt-color-text-secondary: #bdbdbd;
+  --okt-color-text-muted: #969696;
+  --okt-color-text-inverse: #0a0a0a;
+  --okt-color-text-disabled: #6e6e6e;
+  /* Light edges: decorative hairlines vs. control outlines (>=3:1 on glass). */
+  --okt-color-border: rgb(255 255 255 / 10%);
+  --okt-color-border-subtle: rgb(255 255 255 / 6%);
+  --okt-color-border-strong: rgb(255 255 255 / 18%);
+  --okt-color-border-control: rgb(255 255 255 / 30%);
+  --okt-color-focus: #f5f5f5;
+  --okt-color-progress: #e6e6e6;
+  --okt-color-icon: #bdbdbd;
+  --okt-color-icon-active: #f5f5f5;
+  /* Vendor marks keep their original colours (owner request). */
+  --okt-color-brand-claude: #d97757;
+  --okt-color-brand-openai: #ffffff;
+
+  /* Glass system. */
+  --okt-glass-tint: rgb(255 255 255 / 3%);
+  --okt-glass-gradient: linear-gradient(150deg, rgb(255 255 255 / 11%) 0%, rgb(255 255 255 / 4%) 38%, rgb(255 255 255 / 2%) 100%);
+  --okt-glass-gradient-strong: linear-gradient(150deg, rgb(255 255 255 / 22%) 0%, rgb(255 255 255 / 9%) 45%, rgb(255 255 255 / 5%) 100%);
+  --okt-glass-gradient-active: linear-gradient(150deg, rgb(255 255 255 / 17%) 0%, rgb(255 255 255 / 8%) 100%);
+  --okt-glass-overlay: linear-gradient(150deg, rgb(44 44 44 / 78%) 0%, rgb(20 20 20 / 84%) 100%);
+  --okt-glass-border: rgb(255 255 255 / 10%);
+  --okt-glass-border-strong: rgb(255 255 255 / 18%);
+  /* Specular top edge + faint bottom rim, like light catching a pane. */
+  --okt-glass-edge: inset 0 1px 0 0 rgb(255 255 255 / 12%), inset 0 -1px 0 0 rgb(255 255 255 / 3%);
+  --okt-glass-shadow: 0 1px 2px rgb(0 0 0 / 30%), 0 18px 40px -16px rgb(0 0 0 / 65%);
+  --okt-glass-shadow-lg: 0 2px 8px rgb(0 0 0 / 35%), 0 32px 80px -20px rgb(0 0 0 / 80%);
+  --okt-glass-blur: 24px;
+  --okt-glass-filter: blur(var(--okt-glass-blur)) saturate(160%);
+  --okt-glass-filter-strong: blur(40px) saturate(170%);
+  /* Primary action: bright frosted pill on black. */
+  --okt-button-primary-bg: linear-gradient(180deg, #ffffff 0%, #dedede 100%);
+  --okt-button-primary-bg-hover: linear-gradient(180deg, #ffffff 0%, #ebebeb 100%);
+  --okt-button-primary-text: #0a0a0a;
+  --okt-button-primary-shadow: inset 0 1px 0 rgb(255 255 255 / 90%), 0 8px 24px -10px rgb(255 255 255 / 40%);
+
+  --okt-font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --okt-font-heading: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --okt-font-mono: "Cascadia Mono", "Consolas", monospace;
+  --okt-font-weight-regular: 400;
+  --okt-font-weight-semibold: 600;
+  --okt-font-weight-bold: 700;
+  --okt-text-xs: 0.75rem;
+  --okt-text-sm: 0.875rem;
+  --okt-text-base: 1rem;
+  --okt-text-lg: 1.125rem;
+  --okt-text-xl: 1.5rem;
+  --okt-text-2xl: 1.75rem;
+  --okt-line-height-body: 1.45;
+  --okt-line-height-heading: 1.2;
+  --okt-line-height-label: 1.35;
+  --okt-letter-spacing-label: 0.08em;
+  --okt-space-1: 4px;
+  --okt-space-2: 8px;
+  --okt-space-3: 12px;
+  --okt-space-4: 16px;
+  --okt-space-6: 24px;
+  --okt-space-8: 32px;
+  --okt-sidebar-width: 224px;
+  --okt-shell-gap: 12px;
+  --okt-content-padding: 24px;
+  --okt-grid-gap: 16px;
+  --okt-window-min-width: 1100px;
+  --okt-window-min-height: 700px;
+  --okt-summary-card-min-height: 112px;
+  --okt-composer-min-height: 144px;
+  --okt-control-min-height: 36px;
+  --okt-touch-target-min-size: 44px;
+  --okt-icon-sm: 16px;
+  --okt-icon-base: 20px;
+  --okt-icon-lg: 24px;
+  --okt-icon-stroke-width: 2;
+  --okt-border-width: 1px;
+  --okt-focus-width: 2px;
+  --okt-focus-offset: 2px;
+  --okt-radius-xs: 6px;
+  --okt-radius-sm: 10px;
+  --okt-radius-base: 14px;
+  --okt-radius-lg: 20px;
+  --okt-radius-window: 28px;
+  --okt-radius-pill: 999px;
+  --okt-duration-fast: 160ms;
+  --okt-duration-base: 280ms;
+  --okt-duration-slow: 480ms;
+  --okt-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --okt-ease-emphasis: cubic-bezier(0.05, 0.7, 0.1, 1);
+  --okt-ease-exit: cubic-bezier(0.3, 0, 1, 1);
+  --okt-motion-exit-factor: 0.7;
+  --okt-duration-exit-fast: 112ms;
+  --okt-duration-exit-base: 196ms;
+  --okt-duration-exit-slow: 336ms;
+  --okt-duration-focus: 0ms;
+  --okt-motion-stagger: 40ms;
+  --okt-motion-stagger-max-siblings: 5;
+  --okt-motion-distance: 16px;
+  --okt-duration-reduced-max: 160ms;
+}
+
+/* Consumers suppress scale/loops. Reduced motion: final states or <=160ms fade. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --okt-duration-base: 160ms;
+    --okt-duration-slow: 160ms;
+    --okt-duration-exit-base: 112ms;
+    --okt-duration-exit-slow: 112ms;
+    --okt-motion-stagger: 0ms;
+    --okt-motion-distance: 0px;
+  }
+}
+
+/* Reduced transparency (or no backdrop-filter): glass turns into solid dark panes. */
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --okt-color-surface: #141414;
+    --okt-color-surface-elevated: #1c1c1c;
+    --okt-color-surface-hover: #262626;
+    --okt-color-surface-active: #2e2e2e;
+    --okt-glass-tint: #141414;
+    --okt-glass-gradient: linear-gradient(#141414, #141414);
+    --okt-glass-gradient-strong: linear-gradient(#202020, #202020);
+    --okt-glass-gradient-active: linear-gradient(#2a2a2a, #2a2a2a);
+    --okt-glass-overlay: linear-gradient(#1c1c1c, #1c1c1c);
+    --okt-glass-filter: none;
+    --okt-glass-filter-strong: none;
+  }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root {
+    --okt-glass-tint: #141414;
+    --okt-glass-overlay: linear-gradient(#1c1c1c, #1c1c1c);
+  }
+}

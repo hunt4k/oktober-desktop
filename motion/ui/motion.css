@@ -1,0 +1,36 @@
+/* M1–M10: calm feedback; terminal output itself never animates. Glass hovers change fill, edge and shadow. */
+:is(.nav-button,.recipient-trigger,.recipient-choice,.icon-button,.text-button,.button,.send-button,.project-card,.stat-card,.project-switcher,.recent-project,.search-trigger,.search-result,.composer,.input,.search-input) {
+  transition:background-color var(--okt-duration-fast) var(--okt-ease-standard),border-color var(--okt-duration-fast) var(--okt-ease-standard),color var(--okt-duration-fast) var(--okt-ease-standard),box-shadow var(--okt-duration-fast) var(--okt-ease-standard);
+}
+.nav-button .icon,.tabs [role=tab] { transition:opacity var(--okt-duration-fast) var(--okt-ease-standard),color var(--okt-duration-fast) var(--okt-ease-standard); }
+:is(button,input,textarea,a,[tabindex]):focus-visible { transition:none; }
+button:disabled { animation:none; }
+.recipient-popover { transform-origin:bottom left; }
+/* Arrow: only the lower half of the diamond shows, so it never doubles the translucent glass. Its base sits on
+   the popover's bottom edge and covers it, and the fill matches the popover's settled lower tone (no blur of its own). */
+.recipient-popover::after { content:''; position:absolute; bottom:-4px; left:28px; width:8px; height:8px; transform:rotate(45deg); clip-path:polygon(100% 0,100% 100%,0 100%); background:rgb(36 36 36 / 96%); border-bottom:1px solid var(--okt-glass-border-strong); border-right:1px solid var(--okt-glass-border-strong); }
+@media (prefers-reduced-transparency: reduce) { .recipient-popover::after { background:#1c1c1c; } }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .recipient-popover::after { background:#1c1c1c; } }
+.composer-input::placeholder { transition:opacity var(--okt-duration-fast) var(--okt-ease-standard); }
+.composer[data-popover-open=true] .composer-input::placeholder { opacity:.35; }
+.recipient-choice { border-radius:50%; width:64px; height:64px; padding:8px; margin:auto; }
+.recipient-choice .icon { width:24px; height:24px; }
+.progress-track.is-live > span { transition:width var(--okt-duration-slow) var(--okt-ease-standard); }
+.tabs { position:relative; }
+.tabs [role=tab] { border-bottom-color:transparent; }
+/* Selected tab: bright 2px rounded line, lifted off the panel edge. */
+.tab-underline { position:absolute; left:0; bottom:6px; height:2px; border-radius:var(--okt-radius-pill); background:var(--okt-color-text); box-shadow:0 0 8px rgb(255 255 255 / 45%); transition:transform var(--okt-duration-base) var(--okt-ease-standard),width var(--okt-duration-base) var(--okt-ease-standard); pointer-events:none; }
+.motion-swap-parent { position:relative; }
+.motion-old { position:absolute; left:0; top:0; pointer-events:none; }
+.stat-card .motion-old { left:20px; top:16px; }
+.busy-line { display:flex; align-items:center; gap:8px; margin-top:16px; color:var(--okt-color-text-muted); font-size:12px; }
+.busy-dots { display:flex; gap:4px; }
+.busy-dots > span { width:4px; height:4px; border-radius:50%; background:currentColor; animation:okt-busy 1200ms linear infinite; }
+.busy-dots > span:nth-child(2) { animation-delay:160ms; }
+.busy-dots > span:nth-child(3) { animation-delay:320ms; }
+@keyframes okt-busy { 0%,60%,100% { opacity:.25; } 30% { opacity:1; } }
+@media(prefers-reduced-motion:reduce) {
+  .busy-dots > span { animation:none; opacity:1; }
+  .progress-track.is-live > span,.tab-underline { transition:none; }
+  :is(.nav-button,.recipient-trigger,.recipient-choice,.icon-button,.text-button,.button,.send-button,.project-card,.stat-card,.project-switcher,.recent-project,.search-trigger,.search-result,.composer,.input,.search-input) { transition-duration:160ms; }
+}

@@ -1,0 +1,23 @@
+{
+  "retrieved": "2026-10-09",
+  "rights": "Vendor-owned original brand assets, owner request D-021",
+  "files": [
+    {
+      "filename": "claude.svg",
+      "owner": "Anthropic",
+      "url": "https://www.anthropic.com/press-kit",
+      "archiveEntry": "Anthropic media resources/Anthropic logos/Claude logos/3 Claude Spark/SVG/Claude Spark - Clay.svg",
+      "bytes": 2580,
+      "sha256": "6d53db4be375e899c937c26cf16684a80d6e869b1928d72b37748bef2560e219"
+    },
+    {
+      "filename": "codex.png",
+      "owner": "OpenAI",
+      "sourcePackage": "OpenAI.Codex_26.1002.7124.0_x64__2p2nqsd0c76g0",
+      "sourceFile": "Assets/Square44x44Logo.targetsize-256_altform-unplated.png",
+      "url": "https://openai.com/codex/",
+      "bytes": 9264,
+      "sha256": "2b001fb1f4e7d76e4d459c2ad8f9739e963ffc1c2137abcfffe8da3ee7775f7c"
+    }
+  ]
+}

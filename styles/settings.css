@@ -1,0 +1,292 @@
+/* Settings view styles — Oktober Glass: each section is a frosted glass panel
+ * (recipe in styles/tokens.css); rows inside it are split by hairlines, inputs
+ * sit in recessed wells, checkboxes render as pill switches. Black/white only. */
+
+.settings-view {
+  /* Chevron for the select (stroke = --okt-color-icon); data: URI, CSP-safe. */
+  --okt-settings-chevron: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23bdbdbd' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><path d='m6 9 6 6 6-6'/></svg>");
+  display: flex;
+  flex-direction: column;
+  gap: var(--okt-space-6);
+  padding: var(--okt-content-padding);
+  background-color: transparent;
+  color: var(--okt-color-text);
+  color-scheme: dark;
+  font-family: var(--okt-font-body);
+  font-size: var(--okt-text-base);
+  line-height: var(--okt-line-height-body);
+  max-width: 600px;
+}
+
+.settings-view form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--okt-space-4);
+}
+
+.settings-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--okt-space-3);
+  padding: 20px var(--okt-space-6);
+  background: var(--okt-glass-gradient), var(--okt-glass-tint);
+  border: 1px solid var(--okt-glass-border);
+  border-radius: var(--okt-radius-lg);
+  box-shadow: var(--okt-glass-edge), var(--okt-glass-shadow);
+  -webkit-backdrop-filter: var(--okt-glass-filter);
+  backdrop-filter: var(--okt-glass-filter);
+}
+
+.settings-label {
+  margin: 0;
+  padding: 0;
+  font-size: var(--okt-text-xs);
+  font-weight: var(--okt-font-weight-semibold);
+  text-transform: uppercase;
+  letter-spacing: var(--okt-letter-spacing-label);
+  color: var(--okt-color-text-secondary);
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--okt-space-2);
+}
+
+/* Rows inside a section: hairline between consecutive rows (not under the heading). */
+.settings-section > .form-group + .form-group,
+.settings-section > .form-group + .checkbox-label {
+  padding-top: var(--okt-space-3);
+  border-top: 1px solid var(--okt-color-border-subtle);
+}
+
+.form-group label {
+  font-size: var(--okt-text-sm);
+  color: var(--okt-color-text-secondary);
+  font-weight: var(--okt-font-weight-regular);
+}
+
+.text-input,
+.select-input {
+  min-height: var(--okt-control-min-height);
+  padding: var(--okt-space-2) var(--okt-space-3);
+  background-color: var(--okt-color-well);
+  color: var(--okt-color-text);
+  border: 1px solid var(--okt-color-border-control);
+  border-radius: var(--okt-radius-sm);
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 30%);
+  font-family: var(--okt-font-body);
+  font-size: var(--okt-text-sm);
+  transition: border-color var(--okt-duration-fast) var(--okt-ease-standard), box-shadow var(--okt-duration-fast) var(--okt-ease-standard);
+}
+
+.select-input {
+  appearance: none;
+  padding-right: 36px;
+  background-image: var(--okt-settings-chevron);
+  background-repeat: no-repeat;
+  background-position: right var(--okt-space-3) center;
+  background-size: 12px 12px;
+  cursor: pointer;
+}
+
+.select-input option {
+  background-color: var(--okt-color-surface-solid-elevated);
+  color: var(--okt-color-text);
+}
+
+.text-input:hover:not(:focus),
+.select-input:hover:not(:focus) {
+  border-color: rgb(255 255 255 / 42%);
+}
+
+.text-input:focus,
+.select-input:focus {
+  outline: none;
+  border-color: var(--okt-color-focus);
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 30%), 0 0 0 3px rgb(255 255 255 / 12%);
+}
+
+.text-input::placeholder {
+  color: var(--okt-color-text-muted);
+}
+
+.checkbox-label {
+  display: flex;
+  flex-direction: row-reverse; /* switch on the right, like a settings row */
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--okt-space-4);
+  cursor: pointer;
+  font-size: var(--okt-text-sm);
+  user-select: none;
+}
+
+/* Checkbox rendered as a pill switch: off = recessed glass track with a grey knob,
+ * on = bright white track with a dark knob on the right (state also reads from position). */
+.checkbox-label input[type="checkbox"] {
+  appearance: none;
+  position: relative;
+  flex: none;
+  box-sizing: border-box;
+  width: 40px;
+  height: 24px;
+  margin: 0;
+  border: 1px solid var(--okt-color-border-control);
+  border-radius: var(--okt-radius-pill);
+  background: var(--okt-color-well);
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 35%);
+  cursor: pointer;
+  transition: background var(--okt-duration-fast) var(--okt-ease-standard), border-color var(--okt-duration-fast) var(--okt-ease-standard);
+}
+
+.checkbox-label input[type="checkbox"]::before {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--okt-color-text-muted);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 45%);
+  transition: transform var(--okt-duration-fast) var(--okt-ease-standard), background-color var(--okt-duration-fast) var(--okt-ease-standard);
+}
+
+.checkbox-label:hover input[type="checkbox"]:not(:checked) {
+  background: var(--okt-color-surface-hover);
+  border-color: rgb(255 255 255 / 42%);
+}
+
+.checkbox-label:hover input[type="checkbox"]:not(:checked)::before {
+  background: var(--okt-color-text-secondary);
+}
+
+.checkbox-label input[type="checkbox"]:checked {
+  background: var(--okt-button-primary-bg);
+  border-color: rgb(255 255 255 / 70%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 90%), 0 4px 14px -6px rgb(255 255 255 / 45%);
+}
+
+.checkbox-label:hover input[type="checkbox"]:checked {
+  background: var(--okt-button-primary-bg-hover);
+}
+
+.checkbox-label input[type="checkbox"]:checked::before {
+  transform: translateX(16px);
+  background: var(--okt-color-text-inverse);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 35%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .checkbox-label input[type="checkbox"]::before { transition: background-color var(--okt-duration-fast) linear; }
+}
+
+.form-actions {
+  display: flex;
+  gap: var(--okt-space-3);
+  margin-top: var(--okt-space-2);
+}
+
+.primary-button {
+  min-height: var(--okt-control-min-height);
+  padding: var(--okt-space-2) var(--okt-space-6);
+  background: var(--okt-button-primary-bg);
+  color: var(--okt-button-primary-text);
+  border: none;
+  border-radius: var(--okt-radius-pill);
+  box-shadow: var(--okt-button-primary-shadow);
+  font-family: var(--okt-font-body);
+  font-size: var(--okt-text-sm);
+  font-weight: var(--okt-font-weight-semibold);
+  cursor: pointer;
+  transition: background var(--okt-duration-fast) var(--okt-ease-standard), box-shadow var(--okt-duration-fast) var(--okt-ease-standard);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--okt-space-2);
+}
+
+.primary-button:hover:not(:disabled) {
+  background: var(--okt-button-primary-bg-hover);
+}
+
+/* A ring right next to a white pill would be invisible: use an offset outline instead. */
+.primary-button:focus {
+  outline: none;
+}
+
+.primary-button:focus-visible {
+  outline: var(--okt-focus-width) solid var(--okt-color-focus);
+  outline-offset: var(--okt-focus-offset);
+}
+
+.primary-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.restart-buttons {
+  display: flex;
+  gap: var(--okt-space-3);
+  margin-top: var(--okt-space-1);
+}
+
+.restart-buttons button {
+  min-height: 32px;
+  padding: var(--okt-space-1) var(--okt-space-4);
+  background-color: var(--okt-color-surface-elevated);
+  color: var(--okt-color-text);
+  border: 1px solid var(--okt-color-border-control);
+  border-radius: var(--okt-radius-pill);
+  box-shadow: var(--okt-glass-edge);
+  font-family: var(--okt-font-body);
+  font-size: var(--okt-text-sm);
+  cursor: pointer;
+  transition: background-color var(--okt-duration-fast) var(--okt-ease-standard), border-color var(--okt-duration-fast) var(--okt-ease-standard);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.restart-buttons button:hover {
+  background-color: var(--okt-color-surface-hover);
+  border-color: rgb(255 255 255 / 42%);
+}
+
+.restart-buttons button:active {
+  background-color: var(--okt-color-surface-active);
+}
+
+.error-message,
+.section-error {
+  /* D-005: grey scale only; errors stand out by a strong edge and weight, not by colour. */
+  padding: var(--okt-space-3);
+  background-color: var(--okt-color-surface-elevated);
+  color: var(--okt-color-text);
+  border-radius: var(--okt-radius-sm);
+  font-size: var(--okt-text-sm);
+  font-weight: var(--okt-font-weight-semibold);
+  border: 1px solid rgb(255 255 255 / 55%);
+  border-left: 3px solid var(--okt-color-text);
+  box-shadow: var(--okt-glass-edge);
+}
+
+.success-message {
+  padding: var(--okt-space-3);
+  background-color: var(--okt-color-surface);
+  color: var(--okt-color-text-secondary);
+  border-radius: var(--okt-radius-sm);
+  font-size: var(--okt-text-sm);
+  border: 1px solid var(--okt-color-border);
+  box-shadow: var(--okt-glass-edge);
+}
+
+.settings-footer {
+  padding: var(--okt-space-4);
+  text-align: center;
+  font-size: var(--okt-text-xs);
+  color: var(--okt-color-text-muted);
+  border-top: 1px solid var(--okt-color-border-subtle);
+  margin-top: var(--okt-space-2);
+}

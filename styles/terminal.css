@@ -1,0 +1,74 @@
+/* Terminal tab (T-008): xterm.js inside the agent panel's .terminal-host.
+ * Oktober Glass: xterm paints no background of its own (theme background is
+ * fully transparent), so the recessed well of .terminal-host (styles/app.css)
+ * and the panel glass show through. */
+@import url('../node_modules/@xterm/xterm/css/xterm.css');
+
+.terminal-host .xterm {
+  /* Shadow xterm's scrollbar draws under the top edge once scrolled (default #000). */
+  --vscode-scrollbar-shadow: rgb(0 0 0 / 35%);
+  height: 100%;
+  padding: 0;
+}
+
+.terminal-host .xterm-viewport,
+.terminal-host .xterm-scrollable-element {
+  background-color: transparent !important;
+}
+
+/* xterm 6 scrolls through its own scrollable element; the empty .xterm-viewport behind it
+ * would otherwise show a native scrollbar track with arrow buttons on the glass. */
+.terminal-host .xterm-viewport {
+  scrollbar-width: none;
+}
+
+/* xterm 6's own scrollbar: slider colours come from the theme, the shape from here. */
+.terminal-host .xterm-scrollable-element > .scrollbar > .slider {
+  border-radius: var(--okt-radius-pill);
+}
+
+.terminal-host .xterm:focus-within {
+  outline: none;
+}
+
+/* Outline (not box-shadow) so the host frame's own inset well shadow stays intact. */
+.terminal-host:focus-within {
+  outline: 1px solid rgb(255 255 255 / 55%);
+  outline-offset: -1px;
+}
+
+.terminal-host {
+  position: relative;
+}
+
+.terminal-screen {
+  height: 100%;
+}
+
+/* Short status hint over the terminal: small floating glass pill. No backdrop-filter:
+ * it sits inside the blurred agent panel (never nest blurs); the overlay fill keeps it legible. */
+.terminal-hint {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  z-index: 12; /* above xterm's scrollbar layer (z-index 11) */
+  max-width: calc(100% - 32px);
+  padding: 6px 14px;
+  border: 1px solid var(--okt-glass-border-strong);
+  border-radius: var(--okt-radius-pill);
+  background: var(--okt-glass-overlay);
+  box-shadow: var(--okt-glass-edge), 0 10px 28px -10px rgb(0 0 0 / 70%);
+  color: var(--okt-color-text);
+  font-size: var(--okt-text-xs);
+  line-height: var(--okt-line-height-label);
+  animation: okt-terminal-hint-in var(--okt-duration-fast) var(--okt-ease-standard) both;
+}
+
+.terminal-hint[hidden] {
+  display: none;
+}
+
+@keyframes okt-terminal-hint-in {
+  from { opacity: 0; transform: translateY(calc(var(--okt-motion-distance) / 4)); }
+  to { opacity: 1; transform: none; }
+}
