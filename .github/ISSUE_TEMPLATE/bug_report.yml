@@ -1,0 +1,33 @@
+name: 🐞 Bug report
+description: Something in Oktober doesn't work as expected
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open a project
+        2. Send a message to both agents
+        3. …
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options: [Workspace / agent panels, Terminal, Composer, Overview, Tasks, Files, Settings, Approvals, Design / styling, Other]
+  - type: input
+    id: version
+    attributes:
+      label: Oktober version and Windows version
+      placeholder: 0.1.0 · Windows 11 24H2
+  - type: textarea
+    id: screens
+    attributes:
+      label: Screenshots or logs

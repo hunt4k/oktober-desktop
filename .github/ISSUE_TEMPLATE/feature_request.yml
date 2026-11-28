@@ -1,0 +1,21 @@
+name: ✨ Feature request
+description: Suggest an idea for Oktober
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem would this solve?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea
+      description: How should it work? Sketches and references welcome.
+  - type: checkboxes
+    id: design
+    attributes:
+      label: Design rules
+      options:
+        - label: Fits the monochrome glass design (black/white/grey; only agent marks in colour)

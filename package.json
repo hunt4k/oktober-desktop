@@ -8,10 +8,20 @@
   "private": true,
   "type": "module",
   "main": "src/main/main.mjs",
+  "scripts": {
+    "start": "electron ."
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/hunt4k/oktober-desktop.git"
+  },
   "dependencies": {
     "@xterm/addon-fit": "0.11.0",
     "@xterm/xterm": "6.0.0",
     "node-pty": "1.1.0"
+  },
+  "devDependencies": {
+    "electron": "44.7.0"
   },
   "engines": {
     "node": ">=22"
