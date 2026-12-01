@@ -324,6 +324,26 @@ export function createMockApi({ previewAfterMs = 4000, now = () => new Date(), s
         return { results };
       },
     },
+    tasks: {
+      setStatus: async (id, status) => {
+        const t = state.tasks.find((x) => x.id === id);
+        if (!t) throw new Error(`Aufgabe ${id} gibt es in diesem Projekt nicht.`);
+        t.status = status;
+        t.lastLog = `Status → ${status} (Oktober Desktop)`;
+        pushState();
+        return clone(t);
+      },
+      dispatch: async () => {
+        const sent = [];
+        const skipped = [];
+        for (const agent of ['claude', 'codex']) {
+          const next = state.tasks.find((x) => x.owner === agent && x.status === 'todo');
+          if (next) sent.push({ agent, task: next.id, message: `mock-${next.id}` });
+          else skipped.push({ agent, reason: 'keine bereite Aufgabe' });
+        }
+        return { sent, skipped };
+      },
+    },
     approvals: {
       answer: async (id, text) => {
         const a = state.approvals.find((x) => x.id === id);

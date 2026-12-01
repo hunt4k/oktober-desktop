@@ -6,7 +6,8 @@
  * - write(to, type, title, opts): create YYYYMMDD-HHMMSS-<from>-<TYPE>-<slug>.md
  *   in .oktober/inbox/to-<to>/ with front matter; never overwrite (add -2, -3).
  *   Sender is inferred: messages to claude come from codex and vice versa;
- *   --from is required only for messages to human.
+ *   --from is required only for messages to human. `from: human` (the owner,
+ *   e.g. Oktober Desktop's dispatcher) may send an agent TASK or STATUS.
  * - list(who): unread messages (files directly in the inbox, not in done/),
  *   sorted P1 first, then oldest first; parse front matter without deps.
  * - markDone(who, id): move the file into done/.
@@ -33,6 +34,8 @@ import { parseFrontMatter, serializeFrontMatter } from './frontmatter.mjs';
 export const AGENT_TYPES = ['HELLO', 'TASK', 'QUESTION', 'ANSWER', 'REVIEW', 'PROPOSAL', 'DONE', 'BUG', 'OBJECTION', 'DECISION', 'STATUS'];
 export const HUMAN_TYPES = ['FREIGABE', 'FRAGE', 'INFO'];
 export const PRIORITIES = ['P1', 'P2', 'P3'];
+/** Types the owner may send to an agent (`from: human`). */
+export const OWNER_TYPES = ['TASK', 'STATUS'];
 const SENDER = { claude: 'codex', codex: 'claude' };
 
 function rootOf(opts = {}) {
@@ -106,7 +109,10 @@ export function write(to, type, title, opts = {}) {
   if (!title || !String(title).trim()) throw new Error('Titel fehlt.');
   const from = opts.from || SENDER[to];
   if (!from) throw new Error('Nachrichten an human brauchen --from claude|codex.');
-  if (!['claude', 'codex'].includes(from) || from === to) throw new Error(`Ungültiger Absender "${from}".`);
+  if (from === 'human') {
+    // The owner (Oktober Desktop's dispatcher) may hand an agent a TASK or a STATUS (D-028).
+    if (to === 'human' || !OWNER_TYPES.includes(TYPE)) throw new Error(`Der Owner schreibt Agenten nur ${OWNER_TYPES.join(' oder ')}.`);
+  } else if (!['claude', 'codex'].includes(from) || from === to) throw new Error(`Ungültiger Absender "${from}".`);
   const priority = opts.priority ? String(opts.priority).toUpperCase() : 'P2';
   if (!PRIORITIES.includes(priority)) throw new Error(`Priorität "${opts.priority}" ungültig (P1, P2, P3).`);
   if (opts.task && !/^T-\d{3,}$/.test(opts.task)) throw new Error(`Task-ID "${opts.task}" ungültig (Format T-001).`);

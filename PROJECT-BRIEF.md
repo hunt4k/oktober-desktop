@@ -205,7 +205,7 @@ npm start
 - Start (dev): `npm start`
 - Unit tests: `node --test "tests/*.test.mjs"`
 - Smoke test: `npm run test:e2e`
-- Build: `npm run dist` → `dist/` (0.2.1 was built with `--config.directories.output=dist/0.2.1`, 0.2.0 with `--config.directories.output=dist/0.2.0`, so the older `dist/win-unpacked` stayed untouched; D-024)
+- Build: `npm run dist` → `dist/` (0.2.2 was built with `--config.directories.output=dist/0.2.2`, 0.2.1 with `--config.directories.output=dist/0.2.1`, 0.2.0 with `--config.directories.output=dist/0.2.0`, so the older `dist/win-unpacked` stayed untouched; D-024)
 - Asset check: `node assets/check-assets.mjs` (lists the known reference contrast findings of Oktober Glass explicitly; fails on anything else)
 - Line endings: shipped text files are pinned to LF in `.gitattributes` (D-025); keep it that way, or builds stop matching the reference bytes.
 - Renderer code never imports Node modules; everything goes through `window.oktober`.

@@ -5,7 +5,9 @@
  * last log line (clamped) and the time of the last change.
  *
  * createTasksView(api) -> { root, update(state) }
- * Reads only state.tasks. update() is cheap and idempotent: unchanged cards and
+ * The owner can change a card's status (api.tasks.setStatus) and hand the
+ * next ready task per agent to its inbox (api.tasks.dispatch, "Verteilen").
+ * Reads state.tasks. update() is cheap and idempotent: unchanged cards and
  * columns are left alone (scroll positions survive); a card that appears or
  * changes column fades in, the first render does not animate.
  * Styles: styles/views.css. All text is set with textContent.
@@ -54,7 +56,7 @@ function sortTasks(status, tasks) {
   return list.sort((a, b) => (PRIORITY_RANK[a.priority] || 9) - (PRIORITY_RANK[b.priority] || 9) || idNumber(a) - idNumber(b));
 }
 
-function taskCard(task) {
+function taskCard(task, api, report) {
   const owner = OWNERS[task.owner] || OWNERS.claude;
   const time = dayTime(task.updated);
   const card = el('article', { class: 'okt-task', 'data-id': task.id },
@@ -67,20 +69,50 @@ function taskCard(task) {
       task.goal ? el('span', { class: 'okt-task-goal', title: `Ziel ${task.goal}` }, el('span', { class: 'okt-sr', text: 'Ziel ' }), task.goal) : null),
     task.lastLog ? el('p', { class: 'okt-task-log', text: task.lastLog, title: task.lastLog }) : null,
     time ? el('time', { class: 'okt-task-time', datetime: task.updated, text: time }) : null);
+  const status = el('select', { class: 'select-input okt-task-status', 'aria-label': `Status von ${task.id}` },
+    COLUMNS.map(([value, label]) => el('option', { value, selected: value === task.status, text: label })));
+  status.addEventListener('change', async () => {
+    status.disabled = true;
+    try {
+      await api.tasks.setStatus(task.id, status.value);
+      report('');
+    } catch (err) {
+      status.value = task.status;
+      report(err.message);
+    } finally {
+      status.disabled = false;
+    }
+  });
+  card.append(status);
   return card;
 }
 
-export function createTasksView(_api) {   // the board is state-driven; `api` is kept for a uniform factory signature
+export function createTasksView(api) {
   const titleId = `okt-tk-title-${++uid}`;
   const eyebrow = el('span', { class: 'okt-label' });
   const summary = el('span', { class: 'okt-chip', hidden: true });
   const board = el('div', { class: 'okt-board okt-scroll' });
+  const note = el('p', { class: 'okt-tasks-note', role: 'status', 'aria-live': 'polite', hidden: true });
+  const report = (text) => { note.textContent = text; note.hidden = !text; };
+  const dispatch = el('button', { type: 'button', class: 'okt-btn', title: 'Gibt jedem Agenten seine nächste bereite Aufgabe als Nachricht in die Inbox' }, el('span', { text: 'Nächste verteilen' }));
+  dispatch.addEventListener('click', async () => {
+    dispatch.disabled = true;
+    try {
+      const { sent, skipped } = await api.tasks.dispatch();
+      const name = (a) => (a === 'codex' ? 'Codex' : 'Claude');
+      report([...sent.map((s) => `${s.task} an ${name(s.agent)} verteilt`), ...skipped.map((s) => `${name(s.agent)}: ${s.reason}`)].join(' · '));
+    } catch (err) {
+      report(err.message);
+    } finally {
+      dispatch.disabled = false;
+    }
+  });
   const emptyBoard = el('div', { class: 'okt-board-empty', hidden: true },
     el('div', { class: 'okt-empty' }, el('strong', { text: 'Noch keine Aufgaben.' }),
       el('p', { text: 'Sobald Claude Aufgaben in .oktober/tasks/ anlegt, erscheinen sie hier nach Status geordnet.' })));
   const root = el('section', { class: 'okt-view okt-tasks', 'aria-labelledby': titleId },
-    el('header', { class: 'okt-view-head' }, el('div', { class: 'okt-view-heading' }, el('h2', { class: 'okt-view-title', id: titleId, text: 'Aufgaben' }), eyebrow), summary),
-    board, emptyBoard);
+    el('header', { class: 'okt-view-head' }, el('div', { class: 'okt-view-heading' }, el('h2', { class: 'okt-view-title', id: titleId, text: 'Aufgaben' }), eyebrow), el('div', { class: 'okt-tasks-actions' }, summary, dispatch)),
+    note, board, emptyBoard);
 
   const columns = new Map(COLUMNS.map(([status, label]) => {
     const headingId = `okt-tk-col-${++uid}`;
@@ -104,7 +136,7 @@ export function createTasksView(_api) {   // the board is state-driven; `api` is
       const sig = JSON.stringify(task);
       let entry = column.cards.get(task.id);
       if (!entry || entry.sig !== sig) {
-        const node = taskCard(task);
+        const node = taskCard(task, api, report);
         if (animate && !entry) {
           node.classList.add('is-entering');
           node.addEventListener('animationend', (event) => { if (event.target === node) node.classList.remove('is-entering'); });
@@ -145,6 +177,7 @@ export function createTasksView(_api) {   // the board is state-driven; `api` is
       summary.hidden = !tasks.length;
       summary.textContent = !tasks.length ? '' : counted.length ? `${done} von ${counted.length} erledigt` : 'Nur Vorschläge';
       board.hidden = !tasks.length;
+      dispatch.hidden = !tasks.length;
       emptyBoard.hidden = Boolean(tasks.length);
     },
   };

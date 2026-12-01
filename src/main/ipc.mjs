@@ -81,6 +81,8 @@ export function registerIpc({ getWindow, controller, contract }) {
   });
 
   handle('approvals:answer', (id, text) => controller.answerApproval(String(id ?? ''), String(text ?? '')));
+  handle('tasks:setStatus', (id, status) => controller.setTaskStatus(String(id ?? ''), String(status ?? '')));
+  handle('tasks:dispatch', () => controller.dispatchTasks());
 
   handle('files:read', (name) => controller.readProjectFile(String(name ?? '')));
   handle('files:reveal', (name) => {

@@ -17,7 +17,7 @@ import { isoLocal } from '../vendor/oktober-lib/bus.mjs';
 
 export const CONTRACT_VERSION = 1;
 const BOXES = ['claude', 'codex', 'human'];
-const TASK_STATUSES = ['proposed', 'todo', 'doing', 'review', 'done', 'blocked'];
+export const TASK_STATUSES = ['proposed', 'todo', 'doing', 'review', 'done', 'blocked'];
 const PRIORITIES = ['P1', 'P2', 'P3'];
 const ARCHIVE_LIMIT = 200; // newest archived messages per inbox
 const TRANSIENT = new Set(['EBUSY', 'EPERM', 'EACCES', 'EAGAIN']);

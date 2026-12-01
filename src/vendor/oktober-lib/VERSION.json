@@ -1,9 +1,9 @@
 {
   "source": "hub .oktober/bin/lib",
-  "commit": "c916413",
-  "vendoredAt": "2026-11-24",
+  "commit": "60d3478",
+  "vendoredAt": "2026-12-01",
   "files": {
-    "bus.mjs": "12404b202ca11c4097e6f6ae7ced0108b762e43675c526ab7618fe31c2e3d87f",
+    "bus.mjs": "5eba0616d9895457065bdbcd006c352581f9bb4aa58bfad34196628abf33c3ff",
     "config.mjs": "917453d56c77d5770c73c7dbbc53bff53bec3565cb93229fcbd0b4a4d932e3fd",
     "frontmatter.mjs": "b8de71d25106e58174b90014f14cbcac8f6bc40a2f06098e89576d1f1b2067ae",
     "doctor.mjs": "8515a338c8c97e4ffbadb87e2ddb607027cec1ba32e48c47d8a53d08026bbcc8",

@@ -10,6 +10,7 @@ import { existsSync, mkdirSync, readFileSync, renameSync, statSync, writeFileSyn
 import { join, resolve } from 'node:path';
 import { AGENTS, buildLaunch } from '../core/agents.mjs';
 import { answerApproval } from '../core/approvals.mjs';
+import { dispatchReady, setTaskStatus } from '../core/taskops.mjs';
 import { checkTools, createProject, isProject, listProjects, summarize } from '../core/projects.mjs';
 import { SessionManager } from '../core/sessions.mjs';
 import { createSettingsStore } from '../core/settings.mjs';
@@ -168,6 +169,18 @@ export function createController({ userDataDir, spawn, emit = () => {}, env = pr
     answerApproval(id, text) {
       const p = needProject();
       const result = answerApproval(p.root, id, text);
+      p.watcher.refresh();
+      return result;
+    },
+    setTaskStatus(id, status) {
+      const p = needProject();
+      const task = setTaskStatus(p.root, id, status, { now: now() });
+      p.watcher.refresh();
+      return task;
+    },
+    dispatchTasks() {
+      const p = needProject();
+      const result = dispatchReady(p.root, { now: now() });
       p.watcher.refresh();
       return result;
     },

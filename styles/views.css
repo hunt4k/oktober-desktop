@@ -573,3 +573,8 @@
 .okt-md .md-task > .md-list { margin-left: 1.45em; }
 .okt-md > :first-child { margin-top: 0; }
 .okt-md > :last-child { margin-bottom: 0; }
+
+/* Owner actions on the board (tasks.setStatus / tasks.dispatch). */
+.okt-tasks-actions { display: flex; align-items: center; gap: var(--okt-space-3); }
+.okt-tasks-note { margin: 0 var(--okt-space-1); color: var(--okt-color-text-secondary); font-size: var(--okt-text-sm); }
+.okt-task .okt-task-status { width: 100%; min-height: 28px; margin-top: var(--okt-space-2); padding: 2px 32px 2px var(--okt-space-3); font-size: var(--okt-text-xs); background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23bdbdbd' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><path d='m6 9 6 6 6-6'/></svg>"); background-repeat: no-repeat; background-position: right var(--okt-space-3) center; background-size: 10px 10px; }

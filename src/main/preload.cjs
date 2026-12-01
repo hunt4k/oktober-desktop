@@ -51,6 +51,7 @@ contextBridge.exposeInMainWorld('oktober', {
   },
   composer: { send: call('composer:send') },
   approvals: { answer: call('approvals:answer') },
+  tasks: { setStatus: call('tasks:setStatus'), dispatch: call('tasks:dispatch') },
   files: { read: call('files:read'), reveal: call('files:reveal') },
   shell: { openExternal: call('shell:openExternal') },
 });
