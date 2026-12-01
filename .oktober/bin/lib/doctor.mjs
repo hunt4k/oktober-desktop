@@ -2,8 +2,8 @@
  * Environment and project checks.
  *
  * Responsibilities:
- * - Required: node (>= 22), git, claude, codex, wt (Windows only).
- *   Optional: ffmpeg (motion rendering). Print OK / MISSING + install hint,
+ * - Required: node (>= 22), git, claude, codex (>= MIN_CODEX), wt (Windows only).
+ *   Optional: ffmpeg (motion rendering), graphify (base skill CLI). Print OK / MISSING + install hint,
  *   in German, one line each; exit 1 if a required tool is missing.
  * - --project <path>: verify every path from templates/project/MANIFEST.txt
  *   exists in that project; list the missing ones.
@@ -18,6 +18,18 @@ import { cliRoot, findRoot, hubPath, loadConfig } from './config.mjs';
 
 const WIN = process.platform === 'win32';
 export const MIN_NODE = 22;
+/** First Codex CLI that may use the pinned GPT-6.2 models (manager launchers). */
+export const MIN_CODEX = '0.172.0';
+
+/** True when dotted version `v` is lower than `min` (numeric per part). */
+export function olderThan(v, min) {
+  const a = v.split('.').map(Number);
+  const b = min.split('.').map(Number);
+  for (let i = 0; i < Math.max(a.length, b.length); i++) {
+    if ((a[i] || 0) !== (b[i] || 0)) return (a[i] || 0) < (b[i] || 0);
+  }
+  return false;
+}
 
 /** The same extra folders .oktober/bin/launch/paths.bat adds on Windows. */
 export function extraBinDirs(env = process.env) {
@@ -64,11 +76,12 @@ const TOOLS = [
   { name: 'codex', required: true, hint: 'PowerShell: irm https://chatgpt.com/codex/install.ps1 | iex  (oder einrichten.bat)' },
   { name: 'wt', required: WIN, winOnly: true, hint: 'Windows Terminal aus dem Microsoft Store; ersatzweise start-einfach.bat' },
   { name: 'ffmpeg', required: false, hint: 'nur für Motion-Rendering: winget install Gyan.FFmpeg' },
+  { name: 'graphify', required: false, hint: 'Grundskill graphify: uv tool install graphifyy==0.9.115 (installiert sich sonst beim ersten Aufruf)' },
 ];
 
 function version(name, file) {
   if (name === 'node') return process.version;
-  if (name !== 'git' && name !== 'ffmpeg') return '';
+  if (!['git', 'ffmpeg', 'codex'].includes(name)) return '';
   try {
     const out = execFileSync(file, [name === 'ffmpeg' ? '-version' : '--version'], { encoding: 'utf8', timeout: 5000, stdio: ['ignore', 'pipe', 'ignore'] });
     return out.split('\n')[0].trim();
@@ -85,6 +98,11 @@ export function checkTools(env = process.env) {
     const file = t.name === 'node' ? process.execPath : which(t.name, env);
     let ok = Boolean(file);
     let detail = file ? version(t.name, file) || file : '';
+    const codexVersion = t.name === 'codex' && detail.match(/d+.d+.d+/)?.[0];
+    if (codexVersion && olderThan(codexVersion, MIN_CODEX)) {
+      ok = false;
+      detail = `${codexVersion} ist zu alt (GPT-6.2 braucht ${MIN_CODEX} oder neuer)`;
+    }
     if (t.name === 'node') {
       const major = Number(process.versions.node.split('.')[0]);
       if (major < MIN_NODE) {

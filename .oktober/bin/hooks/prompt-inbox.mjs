@@ -36,12 +36,17 @@ export async function summary(root = hookRoot(), who = 'claude') {
   const { list } = await import('../lib/bus.mjs');
   const msgs = list(who, { root });
   if (!msgs.length) return '';
-  const shown = msgs.slice(0, MAX_TITLES).map((m) => `${m.type} ${m.title} (${m.priority})`);
+  const shown = msgs.slice(0, MAX_TITLES).map((m) => `${m.from === 'human' ? 'vom Owner: ' : ''}${m.type} ${m.title} (${m.priority})`);
   const more = msgs.length > MAX_TITLES ? `, +${msgs.length - MAX_TITLES} weitere` : '';
   return `[Oktober] ${msgs.length} ungelesen von ${SENDER[who]}: ${shown.join(', ')}${more}. Inbox: node .oktober/bin/oktober.mjs inbox ${who}`;
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
+  try {
+    const { resetStops } = await import('./stop-guard.mjs');
+    resetStops(hookRoot(), whoFromArgs()); // the owner spoke: a fresh run of auto-continues
+    if (whoFromArgs() === 'claude') await (await import('./notify-owner.mjs')).clearNotes(hookRoot());
+  } catch {}
   try {
     const line = await summary(hookRoot(), whoFromArgs());
     if (line) process.stdout.write(line + '\n');

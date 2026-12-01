@@ -34,6 +34,27 @@
           {
             "type": "command",
             "command": "node \"$CLAUDE_PROJECT_DIR/.oktober/bin/hooks/stop-guard.mjs\"",
+            "timeout": 120
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.oktober/bin/hooks/stop-guard.mjs\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "Notification": [
+      {
+        "matcher": "permission_prompt|idle_prompt|elicitation_dialog",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.oktober/bin/hooks/notify-owner.mjs\"",
             "timeout": 10
           }
         ]

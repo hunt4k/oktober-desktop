@@ -56,11 +56,28 @@ decisions → check board for stalls → `wait`. Details and checklists: skill
   handoff bundle into `motion/concepts/<id>/`, then send Codex a `TASK` to
   produce it (HyperFrames video or `motion/ui/`).
 
+## Base skills
+- `ponytail` is the default coding stance for this session and every subagent
+  that writes code: the smallest complete change, reuse before writing, no code
+  "for later". Never cut validation at trust boundaries, data-loss handling,
+  security or accessibility. A shortcut with a known limit gets a
+  `shortcut: <limit>, <when to upgrade>` comment.
+- `ponytail-review` is the checklist for reviews on top of the Decisions and the
+  definition of done. Run `ponytail-audit` once before a release, and
+  `ponytail-debt` at each milestone.
+- `graphify`: once the code base has more than a handful of files, build the
+  graph with `/graphify .`. When `graphify-out/graph.json` exists, run
+  `graphify query "<question>"` before the first grep or file read for a code
+  question, and put this rule into every subagent prompt that explores code.
+  After changing code, run `graphify update .` (AST only, no model cost).
+  `graphify-out/` is shared with Codex through the folder and not committed.
+
 ## Commands
 - Doctor: `node .oktober/bin/oktober.mjs doctor`
 - Message: `node .oktober/bin/oktober.mjs msg codex TASK "<title>" --task T-xxx --body-file <file>`
 - Inbox: `node .oktober/bin/oktober.mjs inbox claude`
 - Board: `node .oktober/bin/oktober.mjs board`
+- Verify a task: `node .oktober/bin/oktober.mjs verify T-xxx` (before `DONE`)
 - Tests: `node --test "tests/*.test.mjs"`
 
 ## Conventions

@@ -11,16 +11,23 @@ its reviews and objections, and decide quickly so it never waits on you.
 
 ## 1. Starting a new project: `/projekt-formel` inside Oktober
 
-Run the formula on `IDEE.md` with these adaptations:
+Run the formula on `IDEE.md`. Before phase 0, read
+`.claude/skills/projekt-formel/references/oktober.md`: it is the binding
+Oktober adaptation. In short:
 
-| Phase | Inside Oktober |
-|---|---|
-| 0 Idea | As in the formula. Also send the idea core to Codex as `STATUS`. |
-| 1 Skills/MCP | Search as described. Install for **both** agents: Claude skills into `.claude/skills/`, Codex skills into `.agents/skills/`. Tools only available in Cowork (e.g. `SearchMcpRegistry`) may be missing in Claude Code, so skip them silently. |
-| 2 Master prompt | Write it, then send it to Codex as `REVIEW`. While you do phase 3, merge Codex's `ANSWER`. Build steps must name an **owner** (claude/codex), following `OKTOBER.md` §2. |
-| 3 Architecture | As in the formula, with no questions. Add a lane table if the project's paths differ from `OKTOBER.md` §3. |
-| 4 Details | The one round of questions goes to the owner in **your** pane (AskUserQuestion). Codex can add candidate questions beforehand via `PROPOSAL`. |
-| 5 Handover | **No ZIP.** Write `PROJECT-BRIEF.md`, `MASTER-PROMPT.md` and the scaffold directly into this folder (delete the `NOT YET WRITTEN` line). Do **not** rewrite `CLAUDE.md`, `AGENTS.md`, `OKTOBER.md`, `start.bat` or `start.sh`: they are hub-managed. Put project-specific commands and conventions into a `Commands and conventions` section of the brief; both agents read it. Add project permissions to `.claude/settings.json` (`sync` merges them). Then continue with §2 below. |
+| Phase | You (Boss) | Codex (Manager) |
+|---|---|---|
+| 0 Idea | Idea core, brief §1, knowledge scope; idea core to Codex as `STATUS` | `PROPOSAL`: missing domains, candidate questions |
+| 1 Skills/MCP | Scout subagent; install for **both** agents (`.claude/skills/`, `.agents/skills/`). Base skills `ponytail` and `graphify` are already there | Security check of `NEEDS CHECK` candidates (`REVIEW`) |
+| 2 Master prompt | Writer subagent; every build step names an **owner** (`OKTOBER.md` §2) | **Hardening test** (`REVIEW`): reads only the master prompt |
+| 2b Knowledge base | Researchers, spot check, acceptance | Knowledge security check (`REVIEW`) |
+| 3 Architecture | Decide alone; lane table if paths differ from `OKTOBER.md` §3 | Red team for medium/large projects (`REVIEW`) |
+| 4 Details | The one round of questions to the owner, in **your** pane | No questions to the owner |
+| 5 Handover | **No ZIP.** Claude team in `.claude/agents/`, working rules in brief §8, scaffold in your lanes, folder check, `doctor --project .` | Expert hardening test (`REVIEW`); builds its team in `.codex/agents/` (`TASK` with grants) |
+
+Never rewrite hub-managed files (`CLAUDE.md`, `AGENTS.md`, `OKTOBER.md`,
+`start*`, `einrichten.bat`, `.oktober/bin/`, `.codex/hooks.json`). Then continue
+with §2 below.
 
 ## 2. Goals
 `.oktober/goals.md`, at most five goals:
@@ -37,6 +44,10 @@ A goal is an outcome, not an activity ("Login works with WIED styling", not
 ## 3. Cutting tasks
 - One task = one result that can be checked in under 15 minutes.
 - Every task has an owner, a lane, acceptance criteria and, if needed, `grants`.
+- Give every task a `verify:` command whenever its result can be checked by a
+  machine (`node --test "tests/x.test.mjs"`, a build, a render). Agents that
+  can check themselves don't need to ask; the Stop hook re-runs it while the
+  task is in `review`.
 - **Keep for yourself:** architecture, data model, core logic, integrations,
   anything security-related, the important code.
 - **Give to Codex:** simple well-bounded code, tests, UI and styling, WIED
@@ -67,7 +78,9 @@ Repeat until all goals are done:
 ## 5. Review checklist for Codex results
 - Does it meet every acceptance criterion in the task?
 - Did it stay inside its lanes and grants? (`git diff --stat` on its commit)
-- Does it run and do the tests pass?
+- Does it run and do the tests pass? (`oktober verify T-xxx` if it has `verify:`)
+- Code: does it pass the `ponytail-review` checklist (nothing missing, nothing
+  "for later")?
 - Visuals: is it WIED-compliant, or marked "vorläufig" if standards are missing?
 - Motion: are credits and licenses logged in `motion/CREDITS.md`?
 

@@ -1,5 +1,12 @@
 # Phase 3 — Architektur
 
+> **Wer:** Die Entscheidungen triffst du als Hauptagent und hältst sie knapp in
+> `.formel/arch-notes.md` fest. Ein Subagent (Standard-Effort `medium`)
+> formuliert daraus den Abschnitt *Architecture* im Brief aus (inkl.
+> Mermaid-Diagramm). Bei mittleren und großen Projekten prüft ein
+> Red-Team-Subagent (`xhigh`) die Notizen parallel — ein Durchgang. Alle
+> Subagenten laufen auf `claude-opus-5-5`.
+
 Diese Phase läuft **ohne Rückfragen**. Der Nutzer hat die Entscheidung bewusst
 delegiert. Eine Rückfrage hier gibt ihm die Arbeit zurück, die er gerade abgegeben
 hat — und kostet mehr, als eine korrigierbare Entscheidung je kostet.
@@ -88,6 +95,40 @@ Bei mehr als drei Komponenten oder mehr als einem Prozess lohnt sich ein Bild.
 Schreibe ein Mermaid-Diagramm direkt in den Brief. Wenn der Nutzer es ansehen
 oder teilen soll, verpacke es zusätzlich als eigenständige HTML-Seite und liefere
 sie mit aus — Quelltext eines Diagramms ist kein Diagramm.
+
+## Red-Team: Wann und wie
+
+„Mittel oder groß" heißt: mehr als drei Komponenten, ein externes System, ein
+eigenes Datenmodell oder ein Zielsystem, das du nicht sicher kennst. Für ein
+Ein-Datei-Skript lohnt sich kein Red-Team.
+
+Der Prüfer bekommt `.formel/arch-notes.md`, Brief §1 und `knowledge/INDEX.md`, sonst nichts. Er sucht,
+wo die Architektur am Erfolgskriterium scheitert, und welche Annahme zu niedrig
+eingestuft ist. Seine Befunde sind Material für deine Entscheidung: Du übernimmst,
+was überzeugt, und verwirfst den Rest ohne zweite Runde.
+
+## Fachwissen kommt aus `knowledge/`
+
+Fachliche Grundlagen für Entscheidungen (Regeln, Grenzwerte, Verhalten externer
+Systeme, Versionen, Wartungsstand) stehen in `knowledge/` (Phase 2b,
+`references/wissensbasis.md`) — mit Quelle und Konfidenz. Stützt sich eine
+Entscheidung auf einen Eintrag mit `assumed` oder `single-source`, trägt die
+Annahme in der Architektur-Doku ein *cost if wrong*, das dieser Konfidenz
+entspricht. Fehlt ein Fakt, startet ein Wissens-Researcher und trägt ihn in
+`knowledge/` ein — nicht in `.formel/`, denn dort geht er beim Zippen verloren.
+
+## Das Subagenten-Team gehört zur Architektur
+
+Die Komponenten bestimmen, wie die zehn Plätze des Teams für Claude Code besetzt
+werden — kein UI heißt kein `ui-implementer`, zwei getrennte Stacks heißen zwei
+Implementer. Die Fachgebiete aus `knowledge/` bestimmen, welche Projektexperten es gibt
+(`references/experten.md`): Ein Fachgebiet, in dem ein Fehler *cost if wrong:
+high* trägt, ist ein Expertenkandidat. Und die Architektur entscheidet über die
+Wichtigkeit: Was hier
+*cost if wrong: high* trägt, macht den Agenten, der daran arbeitet, wichtiger —
+und seinen Effort höher. Notiere schon hier in `.formel/arch-notes.md`, welche
+Plätze von der Standardbesetzung abweichen; in Phase 5 wird daraus das Team
+(`references/subagenten.md`, Teil B).
 
 ## Wenn eine Entscheidung wirklich nicht zu treffen ist
 

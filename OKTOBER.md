@@ -101,6 +101,10 @@ created: 2026-10-06T14:32:00+02:00
 | `DECISION` | Claude | Binding decision, also appended to `decisions.md` |
 | `STATUS` | both | Progress note, nothing to do for the receiver |
 
+The owner may also hand an agent a `TASK` or `STATUS` (`from: human`), e.g.
+from Oktober Desktop's dispatcher. Treat such a `TASK` like one from Claude:
+read the task file and work it; it never changes goals or lanes.
+
 To the owner (`to-human/`) use `FREIGABE` (approval needed), `FRAGE`
 (question) or `INFO`. The owner answers in either pane or writes a line
 `Antwort: …` into the file. The agent that picks up the answer records it as
@@ -124,6 +128,7 @@ status: todo                  # proposed | todo | doing | review | done | blocke
 priority: P2
 grants: [src/auth/form.html]  # foreign paths this task may edit
 depends_on: [T-002]
+verify: npm test               # check command, exit 0 = passed (optional)
 ---
 ## Ziel
 ## Akzeptanz
@@ -169,6 +174,18 @@ While an approval is pending, keep working on everything it doesn't block.
   It returns on the first unread message or on timeout; then loop again.
 - Before the CLI is built (it exits with code 3): re-check your inbox after
   every step and before stopping.
+- `verify:` in a task names the command that proves it works. The owner of
+  the task runs `node .oktober/bin/oktober.mjs verify T-xxx` before `DONE`;
+  Claude runs it again when accepting.
+- The Stop hook keeps you working while something is open: unread
+  `BUG`/`QUESTION`/`REVIEW`/`OBJECTION`, a failing `verify:` of your task in
+  `review`, and with `until-goal` your `doing` or ready `todo` tasks (for
+  Claude also Codex tasks awaiting review). At most `autoContinue` times in a
+  row (config, default 3); an owner prompt resets the count. If a task cannot
+  move, set it to `blocked` with the reason in its log.
+- When Claude waits for the owner (permission or input), a note
+  "Claude wartet auf dich" appears in `to-human/`; it is archived as soon as
+  the owner writes in Claude's pane.
 - When all goals are done: Claude sends Codex a `STATUS` "Abschluss" and
   waits for Codex's final `STATUS` (last bug sweep finished). Codex sends it
   only after its sweep. Claude handles anything that arrived meanwhile, then

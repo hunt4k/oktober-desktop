@@ -11,6 +11,7 @@
  *   node .oktober/bin/oktober.mjs done <claude|codex|human> <message-id>
  *   node .oktober/bin/oktober.mjs wait <claude|codex> [--timeout <seconds>]
  *   node .oktober/bin/oktober.mjs board
+ *   node .oktober/bin/oktober.mjs verify [T-xxx ...]
  *   node .oktober/bin/oktober.mjs sync [path|--all] [--brand]
  *
  * Exit codes: 0 ok, 1 error, 2 wait timed out, 3 not built yet.
@@ -58,6 +59,7 @@ const HELP = `Oktober CLI
   done <claude|codex|human> <id>                Nachricht nach done/ verschieben
   wait <claude|codex> [--timeout <s>]           warten bis eine Nachricht da ist (Exit 2 bei Timeout)
   board                                         .oktober/board.md neu erzeugen
+  verify [T-xxx ...]                            verify:-Befehle der Aufgaben ausführen (ohne ID: alle in review)
   sync [pfad|--all] [--brand]                   Hub-Dateien in Projekte kopieren
 Exit-Codes: 0 ok, 1 Fehler, 2 Timeout, 3 noch nicht gebaut`;
 
@@ -135,6 +137,31 @@ const COMMANDS = {
     const out = await renderBoard(ctx.paths, ctx.config);
     console.log(`[oktober] Board aktualisiert: ${typeof out === 'string' ? out : ctx.paths.board}`);
     return EXIT.OK;
+  },
+
+  async verify({ pos }) {
+    const { context } = await import('./lib/config.mjs');
+    const { listTasks, runVerify } = await import('./lib/tasks.mjs');
+    const ctx = context();
+    const all = listTasks(ctx.paths);
+    const picked = pos.length ? pos.map((id) => all.find((t) => t.id === id) || { id, missing: true }) : all.filter((t) => t.status === 'review' && t.verify);
+    if (!picked.length) {
+      console.log('[oktober] Keine Aufgabe in review mit verify:-Befehl.');
+      return EXIT.OK;
+    }
+    let failed = 0;
+    for (const t of picked) {
+      if (t.missing) throw new UsageError(`Aufgabe ${t.id} nicht gefunden.`);
+      if (!t.verify) {
+        console.log(`[oktober] ${t.id}: kein verify:-Befehl`);
+        continue;
+      }
+      const r = runVerify(t, ctx.root);
+      if (!r.ok) failed++;
+      console.log(`[oktober] ${t.id}: ${r.ok ? 'PASS' : `FAIL (Exit ${r.code ?? '-'})`}  ${t.verify}`);
+      if (!r.ok && r.output) console.log(r.output.replace(/^/gm, '    '));
+    }
+    return failed ? EXIT.ERROR : EXIT.OK;
   },
 
   async new({ pos, flags }) {

@@ -1,0 +1,16 @@
+{
+  "name": "{{NAME}}",
+  "slug": "{{SLUG}}",
+  "role": "project",
+  "hub": "{{HUB_PATH}}",
+  "created": "{{DATE}}",
+  "autonomy": "until-goal",
+  "language": { "messages": "de", "artifacts": "en" },
+  "panes": { "left": "Claude - Boss", "right": "Codex - Manager" },
+  "wait": { "claudeTimeoutSeconds": 540, "codexTimeoutSeconds": 280, "pollSeconds": 2 },
+  "motion": {
+    "video": ["9:16", "1:1", "16:9"],
+    "ui": ["buttons", "transitions"],
+    "licenses": ["MIT", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "ISC", "CC0-1.0"]
+  }
+}

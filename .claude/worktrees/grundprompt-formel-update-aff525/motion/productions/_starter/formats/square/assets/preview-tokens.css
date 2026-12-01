@@ -1,0 +1,15 @@
+:root {
+  --wied-dur-fast: 160ms;
+  --wied-dur-base: 280ms;
+  --wied-dur-slow: 480ms;
+  --wied-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --wied-ease-emphasis: cubic-bezier(0.05, 0.7, 0.1, 1);
+  --wied-color-primary: #A31926;
+  --wied-color-accent: #CF8B7F;
+  --wied-color-text: #000000;
+  --wied-color-background: #FFFFFF;
+  --preview-background: var(--wied-color-background);
+  --preview-foreground: var(--wied-color-text);
+  --preview-font: "Source Sans 3", system-ui, sans-serif;
+  --preview-heading: "Times New Roman", Times, serif;
+}

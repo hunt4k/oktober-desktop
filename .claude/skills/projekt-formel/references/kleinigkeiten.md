@@ -49,6 +49,13 @@ alles ist bei jedem Projekt relevant; überspringe, was nicht passt.
 - Enthält das Projekt etwas, das nicht nach außen darf?
 - Braucht es Persistenz zwischen Läufen?
 
+### Fachliche Fragen
+- Was steht in `knowledge/open-questions.md` mit *cost if wrong: high*? Das sind
+  die Kandidaten.
+- Gibt es interne Regeln, Schwellenwerte, Fristen oder Fachvorgaben, die nur der
+  Nutzer kennt und die sich nirgends recherchieren lassen?
+- Wo widersprechen sich Quellen so, dass die Wahl das Ergebnis ändert?
+
 ### Umfang
 - Erst ein funktionierender Kern, dann ausbauen — oder gleich vollständig?
 - Gibt es einen Termin?
@@ -63,10 +70,15 @@ Gefragt wird nur, was mindestens eines davon erfüllt:
 - **Echter Geschmack.** Look, Referenz-Vorbilder, Tonfall. Das kannst du nicht
   erraten, und Raten ist hier teurer als Fragen.
 - **Nur der Nutzer weiß es.** Adminrechte, Firmenvorgaben, Fristen, wer es
-  am Ende benutzt.
+  am Ende benutzt, fachliche Regeln und Schwellenwerte.
 
 Alles andere entscheidest du. Ein Default, der sich in zehn Minuten ändern lässt,
 ist keine Frage wert.
+
+Gibt es mehr als vier Kandidaten, gilt die Reihenfolge: zuerst Fachfragen und
+Zielsystem/Auslieferung mit hohen Folgekosten, dann Geschmack. Was nicht gefragt
+wird, entscheidest du und führst es als „Bereits entschieden"; fachliche Defaults
+bleiben `assumed, not confirmed` in `knowledge/open-questions.md`.
 
 ## Schritt 3 — Fragen
 
@@ -93,7 +105,16 @@ Regeln für die Optionen:
 
 Antworten fließen zurück in `PROJECT-BRIEF.md` (Abschnitt `Decisions`, und die
 betroffenen Annahmen werden aus `Assumptions` gestrichen) und in
-`MASTER-PROMPT.md`.
+`MASTER-PROMPT.md`. Beantwortete Fachfragen kommen zusätzlich in `knowledge/`: der
+Eintrag bekommt die Konfidenz `user-confirmed`, die Frage wird aus
+`open-questions.md` gestrichen.
+
+Du schreibst dafür eine knappe Änderungsliste nach `.formel/phase4-changes.md`,
+eine Zeile pro Antwort: *Annahme # → Decision: <was> — <warum>*, dazu die
+betroffenen Stellen im Master Prompt. Das Einarbeiten übernimmt ein Subagent
+(`claude-opus-5-5`, Effort `medium`) und meldet `PASS`/`FAIL` pro Zeile. Die
+Entscheidung steckt in der Liste, nicht im Einarbeiten — die Aufgabe ist leicht,
+ein Fehler fällt beim Abnehmen auf, darum reicht `medium`.
 
 Danach wird gebaut. Ab hier gilt wieder: nicht fragen, sondern liefern und
 Annahmen offenlegen.
@@ -103,5 +124,6 @@ Annahmen offenlegen.
 Läuft die Session unbeaufsichtigt (Zeitplan, Nutzer offline), wird nicht gefragt.
 Dann nimmst du für jede Frage deine eigene Empfehlung, kennzeichnest sie im Brief
 als `assumed, not confirmed` und schreibst die Liste dieser Punkte an den Anfang
-deines Abschlussberichts. Das Projekt bleibt nicht wegen einer Frage stehen, die
+deines Abschlussberichts. Fachfragen bleiben ebenso `assumed, not confirmed` in
+`knowledge/open-questions.md`. Das Projekt bleibt nicht wegen einer Frage stehen, die
 niemand liest.

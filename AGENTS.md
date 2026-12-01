@@ -33,7 +33,9 @@ At every session start, read in this order:
    and what you'll prepare now.
 3. Prepare while Claude sets goals: board skeleton; WIED baseline (is `brand/`
    complete?); motion template scouting for this project; prompt suggestions on
-   `IDEE.md` or the master prompt draft as `PROPOSAL`.
+   `IDEE.md` or the master prompt draft as `PROPOSAL`. On a new project Claude
+   runs the project formula; your half (hardening test, security checks, red
+   team, expert test, your own agent team) is skill `projekt-formel`.
 4. Then run the manager loop (skill `oktober-manager`).
 
 ## Manager loop
@@ -56,11 +58,26 @@ report → `wait`. Details and checklists: skill `oktober-manager`.
   Keep the timeout below your command timeout and repeat. If the CLI isn't
   built yet (it exits with code 3), re-check your inbox after every step.
 
+## Base skills
+- `ponytail` is your default coding stance: the smallest complete change,
+  reuse before writing, no code "for later". Never cut validation at trust
+  boundaries, data-loss handling, security or accessibility.
+- `$ponytail-review` is your checklist when sweeping Claude's commits; findings
+  go out as `BUG`, never as edits. `$ponytail-audit` before your final sweep,
+  `$ponytail-debt` at each milestone.
+- `graphify`: when `graphify-out/graph.json` exists, run
+  `graphify query "<question>"` before your first grep or file read for a code
+  question. Whoever needs the graph first builds it (`$graphify .`); after
+  changing code, run `graphify update .`. `graphify-out/` is not committed.
+- Your own agents live in `.codex/agents/` (skill `projekt-formel`). Delegate to
+  them as described there; only you message Claude and commit.
+
 ## Commands
 - Doctor: `node .oktober/bin/oktober.mjs doctor`
 - Message: `node .oktober/bin/oktober.mjs msg claude BUG "<title>" --task T-xxx --body-file <file>`
 - Inbox: `node .oktober/bin/oktober.mjs inbox codex`
 - Board: `node .oktober/bin/oktober.mjs board`
+- Verify a task: `node .oktober/bin/oktober.mjs verify T-xxx` (before `DONE`)
 - Tests: `node --test "tests/*.test.mjs"`
 
 ## Conventions
